@@ -1458,19 +1458,46 @@ footer a:hover {
 }
 
 @media (max-width: 768px) {
+    .site-nav { padding: 0 14px; }
     .bento-grid { grid-template-columns: 1fr; }
     .nav-links { display: none; }
-    .mobile-nav-strip { display: flex; }
+    .mobile-nav-strip {
+        display: flex;
+        padding-right: 18px;
+        -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+        mask-image: linear-gradient(to right, #000 88%, transparent);
+    }
     .container { padding: 32px 18px 64px; }
     .bento-section, .comparison-section, .faq-section { margin-bottom: 56px; }
+    .meta-sep { display: none; }
+    .meta-strip {
+        border-radius: 14px;
+        padding: 10px 14px;
+        gap: 8px 12px;
+    }
+    .mobile-cta-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .mobile-cta-btn {
+        white-space: nowrap;
+        padding: 9px 12px;
+        font-size: 0.82rem;
+    }
+    .mobile-cta-btn.copy-btn-action {
+        grid-column: 1 / -1;
+    }
     .distro-anchors-bar {
         justify-content: flex-start;
         overflow-x: auto;
         flex-wrap: nowrap;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
-        padding: 4px 0;
+        padding: 4px 18px 4px 0;
         margin-bottom: 48px;
+        -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+        mask-image: linear-gradient(to right, #000 88%, transparent);
     }
     .distro-anchors-bar::-webkit-scrollbar {
         display: none;
@@ -1479,28 +1506,123 @@ footer a:hover {
         flex-shrink: 0;
     }
     .terminal-header {
-        padding: 8px 12px;
+        padding: 8px 10px 8px 12px;
         gap: 8px;
     }
     .terminal-header-left {
-        gap: 8px;
+        gap: 6px;
+    }
+    .terminal-dots {
+        display: none;
     }
     .terminal-tabs {
         flex-wrap: nowrap;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
+        padding-right: 18px;
+        -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+        mask-image: linear-gradient(to right, #000 88%, transparent);
     }
     .terminal-tabs::-webkit-scrollbar {
         display: none;
     }
+    .tab-btn {
+        padding: 5px 9px;
+        font-size: 0.78rem;
+    }
     .terminal-body {
         padding: 18px 14px;
     }
-    .meta-strip {
-        border-radius: 14px;
-        padding: 8px 12px;
-    }
     .docs-cta-card { flex-direction: column; align-items: stretch; text-align: left; }
     .docs-cta-btn { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 640px) {
+    /* Stacked comparison cards */
+    .comp-table thead {
+        display: none;
+    }
+    .comp-table,
+    .comp-table tbody,
+    .comp-table tr,
+    .comp-table td {
+        display: block;
+        width: 100%;
+    }
+    .comp-table tr {
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+    }
+    .comp-table tr:last-child {
+        border-bottom: none;
+    }
+    .comp-table td {
+        padding: 0;
+        border-bottom: none;
+    }
+    .comp-table td:first-child {
+        font-size: 0.96rem;
+        margin-bottom: 10px;
+    }
+    .comp-table td[data-label] {
+        margin-top: 8px;
+        font-size: 0.87rem;
+        line-height: 1.5;
+    }
+    .comp-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.68rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        margin-bottom: 2px;
+    }
+    .comp-table td:last-child::before {
+        color: var(--accent);
+    }
+
+    /* Stacked CLI flags rows */
+    .doc-table thead {
+        display: none;
+    }
+    .doc-table,
+    .doc-table tbody {
+        display: block;
+        width: 100%;
+    }
+    .doc-table tr {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px 10px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+    }
+    .doc-table tr:last-child {
+        border-bottom: none;
+    }
+    .doc-table td {
+        padding: 0;
+        border-bottom: none;
+    }
+    .doc-table td:nth-child(1) {
+        order: 1;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    .doc-table td:nth-child(3) {
+        order: 2;
+        flex: 0 0 auto;
+    }
+    .doc-table td:nth-child(2) {
+        order: 3;
+        flex: 1 0 100%;
+        font-size: 0.85rem;
+        line-height: 1.5;
+    }
 }

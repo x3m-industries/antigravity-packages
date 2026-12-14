@@ -19,38 +19,38 @@
       <tbody>
         <tr>
           <td><strong>System Updates</strong></td>
-          <td><span class="cross-badge" aria-hidden="true">×</span> Manual re-download scripts</td>
-          <td><span class="check-badge" aria-hidden="true">✓</span> Standard <code>dnf update</code> &amp; <code>apt upgrade</code></td>
+          <td data-label="Raw Tarball Scripts (/opt)"><span class="cross-badge" aria-hidden="true">×</span> Manual re-download scripts</td>
+          <td data-label="Native Repositories (X3M)"><span class="check-badge" aria-hidden="true">✓</span> Standard <code>dnf update</code> &amp; <code>apt upgrade</code></td>
         </tr>
         <tr>
           <td><strong>GPG Verification</strong></td>
-          <td><span class="cross-badge" aria-hidden="true">×</span> Unsigned archives</td>
-          <td><span class="check-badge" aria-hidden="true">✓</span> Signed RPM, repodata, and APT metadata</td>
+          <td data-label="Raw Tarball Scripts (/opt)"><span class="cross-badge" aria-hidden="true">×</span> Unsigned archives</td>
+          <td data-label="Native Repositories (X3M)"><span class="check-badge" aria-hidden="true">✓</span> Signed RPM, repodata, and APT metadata</td>
         </tr>
         <tr>
           <td><strong>Package Database</strong></td>
-          <td><span class="cross-badge" aria-hidden="true">×</span> Untracked files on disk</td>
-          <td><span class="check-badge" aria-hidden="true">✓</span> Tracked by DNF, APT, and Zypper</td>
+          <td data-label="Raw Tarball Scripts (/opt)"><span class="cross-badge" aria-hidden="true">×</span> Untracked files on disk</td>
+          <td data-label="Native Repositories (X3M)"><span class="check-badge" aria-hidden="true">✓</span> Tracked by DNF, APT, and Zypper</td>
         </tr>
         <tr>
           <td><strong>Chromium Sandboxing</strong></td>
-          <td><span class="cross-badge" aria-hidden="true">×</span> SUID errors on Ubuntu 24.04+</td>
-          <td><span class="check-badge" aria-hidden="true">✓</span> Hardened <code>04755 root:root</code> on <code>chrome-sandbox</code></td>
+          <td data-label="Raw Tarball Scripts (/opt)"><span class="cross-badge" aria-hidden="true">×</span> SUID errors on Ubuntu 24.04+</td>
+          <td data-label="Native Repositories (X3M)"><span class="check-badge" aria-hidden="true">✓</span> Hardened <code>04755 root:root</code> on <code>chrome-sandbox</code></td>
         </tr>
         <tr>
           <td><strong>Desktop Integration</strong></td>
-          <td><span class="cross-badge" aria-hidden="true">×</span> None or single-DE workaround</td>
-          <td><span class="check-badge" aria-hidden="true">✓</span> GNOME, KDE, Mint, MATE, COSMIC &amp; OAuth URIs</td>
+          <td data-label="Raw Tarball Scripts (/opt)"><span class="cross-badge" aria-hidden="true">×</span> None or single-DE workaround</td>
+          <td data-label="Native Repositories (X3M)"><span class="check-badge" aria-hidden="true">✓</span> GNOME, KDE, Mint, MATE, COSMIC &amp; OAuth URIs</td>
         </tr>
         <tr>
           <td><strong>Shell Ergonomics</strong></td>
-          <td><span class="cross-badge" aria-hidden="true">×</span> Manual paths, no completions</td>
-          <td><span class="check-badge" aria-hidden="true">✓</span> Short commands (<code>agy-ide</code>, <code>agy-app</code>) &amp; Bash/Zsh completions</td>
+          <td data-label="Raw Tarball Scripts (/opt)"><span class="cross-badge" aria-hidden="true">×</span> Manual paths, no completions</td>
+          <td data-label="Native Repositories (X3M)"><span class="check-badge" aria-hidden="true">✓</span> Short commands (<code>agy-ide</code>, <code>agy-app</code>) &amp; Bash/Zsh completions</td>
         </tr>
         <tr>
           <td><strong>Clean Removal</strong></td>
-          <td><span class="cross-badge" aria-hidden="true">×</span> Leftover files &amp; desktop entries</td>
-          <td><span class="check-badge" aria-hidden="true">✓</span> Complete removal via <code>dnf</code>, <code>apt</code>, or <code>--uninstall</code></td>
+          <td data-label="Raw Tarball Scripts (/opt)"><span class="cross-badge" aria-hidden="true">×</span> Leftover files &amp; desktop entries</td>
+          <td data-label="Native Repositories (X3M)"><span class="check-badge" aria-hidden="true">✓</span> Complete removal via <code>dnf</code>, <code>apt</code>, or <code>--uninstall</code></td>
         </tr>
       </tbody>
     </table>
