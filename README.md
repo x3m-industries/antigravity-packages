@@ -1,172 +1,166 @@
-# Google Antigravity for Linux — Native Packages & Universal Installer
+# Google Antigravity for Linux
 
 <p align="center">
-  <img src="assets/logo.png" width="76" height="76" alt="Google Antigravity IDE" title="Antigravity IDE" style="border-radius: 18px; margin-right: 12px; vertical-align: middle;" />
-  <img src="assets/hub-logo.png" width="76" height="76" alt="Google Antigravity App" title="Antigravity App" style="border-radius: 18px; vertical-align: middle;" />
+  <img src="assets/logo.png" width="72" height="72" alt="Google Antigravity IDE" title="Antigravity IDE" style="border-radius: 16px; margin-right: 12px; vertical-align: middle;" />
+  <img src="assets/hub-logo.png" width="72" height="72" alt="Google Antigravity App" title="Antigravity App" style="border-radius: 16px; vertical-align: middle;" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/x3m-industries/antigravity-packages"><img src="https://img.shields.io/github/stars/x3m-industries/antigravity-packages?color=f59e0b&logo=github&label=Stars" alt="GitHub Stars" /></a>
-  <a href="https://github.com/x3m-industries/antigravity-packages/actions/workflows/build-and-publish.yml"><img src="https://github.com/x3m-industries/antigravity-packages/actions/workflows/build-and-publish.yml/badge.svg" alt="Build Status" /></a>
-  <a href="https://github.com/x3m-industries/antigravity-packages/releases"><img src="https://img.shields.io/github/downloads/x3m-industries/antigravity-packages/total?color=8b5cf6&logo=github&label=Downloads" alt="Total Downloads" /></a>
-  <a href="https://x3m-industries.github.io/antigravity-packages/"><img src="https://img.shields.io/badge/Repository-Online-10b981" alt="Repository Status" /></a>
-  <img src="https://img.shields.io/badge/Architectures-x86__64%20%7C%20aarch64-6366f1" alt="Architectures" />
-  <img src="https://img.shields.io/badge/Signatures-GPG%20Signed-38bdf8" alt="GPG Signed" />
+  <a href="https://github.com/x3m-industries/antigravity-packages"><img src="https://img.shields.io/github/stars/x3m-industries/antigravity-packages?style=flat&color=334155&logo=github&label=Stars" alt="GitHub Stars" /></a>
+  <a href="https://github.com/x3m-industries/antigravity-packages/actions/workflows/build-and-publish.yml"><img src="https://img.shields.io/github/actions/workflow/status/x3m-industries/antigravity-packages/build-and-publish.yml?style=flat&label=Build" alt="Build Status" /></a>
+  <a href="https://github.com/x3m-industries/antigravity-packages/releases"><img src="https://img.shields.io/github/downloads/x3m-industries/antigravity-packages/total?style=flat&color=2563eb&logo=github&label=Downloads" alt="Total Downloads" /></a>
+  <a href="https://x3m-industries.github.io/antigravity-packages/"><img src="https://img.shields.io/badge/Repository-Online-059669?style=flat" alt="Repository Status" /></a>
+  <img src="https://img.shields.io/badge/Arch-x86__64%20%7C%20aarch64-475569?style=flat" alt="Architectures" />
+  <img src="https://img.shields.io/badge/GPG-Signed-0284c7?style=flat" alt="GPG Signed" />
 </p>
 
-> **Install Google Antigravity 2.0, Antigravity IDE, and Antigravity CLI ('agy') on Linux with one command or native package managers (DNF, APT, Zypper).**  
-> One-command Linux installer & native enterprise-grade repositories (RPM & DEB) with automatic daily synchronization directly from Google's official release page. Features full FreeDesktop desktop menus, GNOME Files (Nautilus) right-click context menu, high-resolution icons, and browser OAuth redirect integration for Fedora, Ubuntu, Debian, Arch Linux, and openSUSE.  
-> Architected & maintained by [**Steven Ceuppens**](https://github.com/stevenceuppens) at [**X3M Industries**](https://x3m.industries).
+<p align="center">
+  Signed RPM (DNF / Zypper) and DEB (APT) repositories for Google Antigravity IDE, Antigravity App, and the <code>agy</code> CLI.<br />
+  Synced daily with upstream Google releases for Fedora, Ubuntu, Debian, openSUSE, and Arch Linux.<br />
+  Maintained by <a href="https://github.com/stevenceuppens"><strong>Steven Ceuppens</strong></a> at <a href="https://x3m.industries"><strong>X3M Industries</strong></a>.
+</p>
 
 ```bash
-# ⚡ 1-Command Universal Linux Installer (Interactive with smart defaults: IDE + App + CLI)
+# Universal Linux installer (interactive; selects IDE + App + CLI by default)
 curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash
 ```
 
-> ⭐ **If this project saves you time on Linux, please star the repository!** It helps fellow Linux developers discover native packages and supports our automated packaging infrastructure.
+**Jump to:**
+[Quick Install](#quick-installation) · [Fedora DNF](#fedora-dnf) · [Ubuntu APT](#ubuntu-apt) · [openSUSE Zypper](#opensuse-zypper) · [Arch Linux](#arch-linux) · [Desktop Integration](#desktop--shell-integration) · [Uninstall](#maintenance-status--uninstallation) · [Security](#security-trust--verification)
 
-**Quick Navigation:**
-[⚡ Quick Install](#-quick-installation) · [Why Native Packages vs Tarballs](#-why-native-packages-vs-raw-tarball-extractors) · [🎩 Fedora DNF](#fedora-dnf) · [🟠 Ubuntu APT / PPA](#ubuntu-apt) · [🦎 openSUSE Zypper](#opensuse-zypper) · [🏹 Arch Linux](#arch-linux) · [Nautilus Integration](#-gnome-files--nautilus-right-click-integration) · [CLI Integration](#-antigravity-cli-agy-integration) · [Inspection & Uninstall](#-maintenance-status--uninstallation) · [🛡️ Security & Trust](#-gpg-security--package-verification)
-
----
-
-## 📦 The Complete Google Antigravity Suite
-
-Google publishes official Linux binaries for both apps as standalone archives without native package repositories. This repository packages them into standard RPM and DEB packages and provides an interactive installer for the complete suite:
-
-| Icon | App / Package | Component | Description & Integration Highlights | Official Google Docs |
-| :---: | :--- | :--- | :--- | :--- |
-| <img src="assets/logo.png" width="36" height="36" alt="Antigravity IDE" style="border-radius:8px;"> | **`antigravity-ide`** | **[Google Antigravity IDE](https://antigravity.google/product/antigravity-ide)** | Official AI-first desktop code editor. Native RPM/DEB, desktop launcher, `antigravity-ide://` OAuth handler. | [Google IDE Details](https://antigravity.google/product/antigravity-ide) |
-| <img src="assets/hub-logo.png" width="36" height="36" alt="Antigravity App" style="border-radius:8px;"> | **`antigravity`** | **[Google Antigravity App](https://antigravity.google/product/antigravity-2)** | Official agent platform & workspace. Native RPM/DEB, desktop launcher, `antigravity://` OAuth handler. | [Google App Details](https://antigravity.google/product/antigravity-2) |
-| <img src="assets/antigravity.png" width="36" height="36" alt="Antigravity CLI" style="border-radius:8px;"> | **`agy`** | **[Google Antigravity CLI](https://antigravity.google/docs/cli/reference)** | Official terminal coding agent. Seamlessly installed into `~/.local/bin/agy` with native background auto-updates. | [Google CLI Reference](https://antigravity.google/docs/cli/reference) |
+**Web Guides:**
+[Home](https://x3m-industries.github.io/antigravity-packages/) · [Ubuntu](https://x3m-industries.github.io/antigravity-packages/ubuntu.html) · [Fedora](https://x3m-industries.github.io/antigravity-packages/fedora.html) · [openSUSE](https://x3m-industries.github.io/antigravity-packages/opensuse.html) · [Arch](https://x3m-industries.github.io/antigravity-packages/arch.html) · [Uninstall](https://x3m-industries.github.io/antigravity-packages/uninstall.html) · [Docs & CLI](https://x3m-industries.github.io/antigravity-packages/docs.html)
 
 ---
 
-## 💡 Why Native Packages vs Raw Tarball Extractors
+## Included Components
 
-Unlike basic community scripts that download Google tarballs and manually unpack them into `/opt` without package manager integration:
+Google distributes standalone Linux tarballs without native package repositories. This project packages them into signed RPM and DEB repositories alongside the user-space CLI installer:
 
-| Architectural Feature | Raw Tarball Extractors (`/opt`) | X3M Native Repositories (RPM & DEB) |
+| Icon | Package / Command | Component | Highlights | Architectures | Official Docs |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| <img src="assets/logo.png" width="32" height="32" alt="Antigravity IDE" style="border-radius:8px;"> | **`antigravity-ide`** | **[Google Antigravity IDE](https://antigravity.google/product/antigravity-ide)** | AI-first desktop code editor. Native RPM/DEB, desktop entry, `antigravity-ide://` OAuth handler, file manager menus. | `x86_64`, `aarch64` / `arm64` | [IDE Docs](https://antigravity.google/product/antigravity-ide) |
+| <img src="assets/hub-logo.png" width="32" height="32" alt="Antigravity App" style="border-radius:8px;"> | **`antigravity`** | **[Google Antigravity App](https://antigravity.google/product/antigravity-2)** | Desktop agent platform (2.0). Native RPM/DEB, desktop entry, `antigravity://` OAuth handler. | `x86_64`, `aarch64` / `arm64` | [App Docs](https://antigravity.google/product/antigravity-2) |
+| <img src="assets/antigravity.png" width="32" height="32" alt="Antigravity CLI" style="border-radius:8px;"> | **`agy`** | **[Google Antigravity CLI](https://antigravity.google/docs/cli/reference)** | Terminal coding agent installed into `~/.local/bin/agy` with built-in background auto-updates. | `x86_64`, `aarch64` / `arm64` | [CLI Docs](https://antigravity.google/docs/cli/reference) |
+
+---
+
+## Why Native Packages vs. Raw Tarballs
+
+Unpacking upstream tarballs directly into `/opt` skips your distribution's package database and breaks system integration:
+
+| Capability | Raw Tarball Scripts (`/opt`) | X3M Native Repositories (RPM & DEB) |
 | :--- | :--- | :--- |
-| **Package Manager Integration** | ❌ None (system database is unaware of files) | ✅ **Native DNF, APT & Zypper** integration |
-| **Automated System Updates** | ❌ Broken (unprivileged updater cannot write to root-owned `/opt`) | ✅ **Seamless updates** (`sudo dnf update` / `sudo apt upgrade`) |
-| **Cryptographic Signing** | ❌ No signature verification | ✅ **GPG signed** packages & repository metadata (`7A48CA4D7E7B6601`) |
-| **Dependency Resolution** | ❌ Prone to missing shared libraries | ✅ **Automatic system dependency resolution** |
-| **Application Icons** | ⚠️ Generic fallback gear icon (Google hides App icon in `app.asar`) | ✅ **High-res 512x512 icons** extracted from ASAR and indexed in hicolor/pixmaps |
-| **OAuth Protocol Handling** | ❌ Broken login redirect (missing FreeDesktop scheme handler) | ✅ **Registered `antigravity://` & `antigravity-ide://` OAuth handlers** |
-| **Sandboxing & Permissions** | ⚠️ Electron crashes under Ubuntu 24.04+ restricted namespaces | ✅ **Hardened `chrome-sandbox` permissions** (`04755 root:root`) |
-| **Desktop & Shell Integration** | ⚠️ Minimal launchers | ✅ **Full FreeDesktop menus, OAuth handlers, multi-desktop right-click (GNOME, KDE, Mint, MATE, COSMIC), shell completions** |
-| **Legacy Conflict Cleanup** | ⚠️ `$PATH` & desktop collisions from obsolete manual symlinks | ✅ **Automatic detection & remediation of legacy `/opt` artifacts** |
-| **Clean, Reversible Removal** | ⚠️ Risk of orphaned files across `/usr` | ✅ **Complete removal** (`dnf remove`, `apt purge`, or `--uninstall`) |
+| **Package Database** | Untracked files on disk | Tracked natively by **DNF, APT & Zypper** |
+| **System Updates** | In-app updater fails on root-owned `/opt` | ✓ Standard `dnf update` / `apt upgrade` / `zypper update` |
+| **Cryptographic Signing** | Unsigned archives | ✓ GPG-signed packages & metadata (`7A48CA4D7E7B6601`) |
+| **Shared Libraries** | Manual missing-library fixes | ✓ Declared RPM soname & DEB (`t64`-compatible) dependencies |
+| **Application Icons** | Generic fallback icon (App icon is inside `app.asar`) | ✓ 512×512 icons extracted during build and indexed in `hicolor` |
+| **OAuth Redirects** | Broken browser login callbacks | ✓ Registered `antigravity://` & `antigravity-ide://` URI handlers |
+| **Chromium Sandbox** | Crashes on Ubuntu 24.04+ restricted namespaces | ✓ Hardened `chrome-sandbox` permissions (`04755 root:root`) |
+| **Desktop & Shell** | Minimal launcher | ✓ GNOME, KDE, Mint, MATE, COSMIC menus + Bash/Zsh completions |
+| **Legacy Cleanup** | `$PATH` collisions from old `/opt` symlinks | ✓ Detects and cleans legacy `/opt` residue |
+| **Clean Removal** | Orphaned files across `/usr` or `/opt` | ✓ Complete removal (`dnf remove`, `apt purge`, or `--uninstall`) |
 
-### 📋 System Requirements & Compatibility
-- **glibc**: `≥ 2.28` (Ubuntu 20.04+, Debian 10+, Fedora 29+, RHEL/CentOS/Rocky 8+, openSUSE Leap 15.2+)
-- **libstdc++**: `≥ 3.4.25`
-- **Architectures**: `x86_64` (amd64) and `aarch64` (arm64)
-- **Desktop Environments**: GNOME (Files/Nautilus), KDE Plasma (Dolphin), Cinnamon (Nemo), MATE (Caja), COSMIC, XFCE
+### System Requirements
+- **glibc**: `>= 2.28` (Ubuntu 20.04+, Debian 10+, Fedora 29+, RHEL/Rocky 8+, openSUSE Leap 15.2+)
+- **libstdc++**: `>= 3.4.25`
+- **Architectures**: `x86_64` (`amd64`) and `aarch64` (`arm64`)
+- **Desktop Environments**: GNOME (Nautilus), KDE Plasma (Dolphin), Cinnamon (Nemo), MATE (Caja), COSMIC, XFCE
 
 ---
 
-## 🚀 Quick Installation
+## Quick Installation
 
-### ⚡ Interactive Universal Installer (Recommended)
-Automatically detects your Linux distribution (Fedora, RHEL, CentOS, Ubuntu, Debian, Rocky, Alma, openSUSE), shows what is currently installed on your system, and prompts you to select components with **all three selected by default**:
+### Universal Installer (Interactive)
+Detects your Linux distribution (Fedora, RHEL, CentOS, Ubuntu, Debian, Rocky, Alma, openSUSE), reports existing installs, and prompts for components with **all three selected by default**:
 
 ```bash
 curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash
 ```
 
-Simply press **ENTER** to install the complete suite (IDE + App + CLI), or type custom numbers (e.g. `1, 3` for IDE and CLI).
+Press **Enter** to install the full suite (IDE + App + CLI), or enter specific numbers (for example `1, 3` for IDE and CLI).
 
-#### 🤖 Automated & Headless Execution (CI/CD, Docker, Scripts)
-
-When installing in automated environments, containers, or non-interactive deployment scripts, bypass prompts by passing command-line arguments.
+#### Headless & CI Execution
 
 > [!IMPORTANT]
-> **How to pass arguments to piped scripts (`bash -s --`)**:
-> When running via `curl ... | bash`, arguments cannot be passed directly after `bash` (e.g. `| bash --help` invokes GNU Bash's help, while `curl ... --help | bash` invokes curl's help).
-> 
-> Always pass arguments using **`bash -s -- <options>`**:
-> - **`-s`**: Instructs `bash` to read the script from standard input (`stdin`).
-> - **`--`**: Denotes the end of bash options, passing all subsequent flags directly to `install.sh`.
-
-##### Common Command Examples
+> **Passing flags to piped scripts (`bash -s --`)**:
+> When piping into `bash`, pass flags after `bash -s --` so they reach `install.sh` rather than `curl` or `bash` itself.
 
 ```bash
-# 1. Install complete suite silently without prompts (IDE + App + CLI)
+# 1. Install full suite without prompts (IDE + App + CLI)
 curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- -y
 
-# 2. Inspect installation status and repository health
+# 2. Check installed versions and repository status (no sudo)
 curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --status
 
-# 3. Cleanly uninstall all helper-configured packages, repos & integrations
+# 3. Uninstall helper-configured packages, repos, and integrations
 curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --uninstall
 
-# 4. Install only the CLI ('agy') — user-space only, NO sudo required!
+# 4. Install only the CLI ('agy') into ~/.local/bin/agy (no sudo)
 curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --cli-only
 
-# 5. Print official Google tarball & package download URLs
+# 5. Print official Google tarball and package download URLs
 curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --print-downloads
 
-# 6. Dry run — preview what would be installed without making any changes
+# 6. Preview installation plan without making changes
 curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --dry-run
 ```
 
-*Alternative (Process Substitution in Bash or Zsh):*
+Process substitution works as well:
 ```bash
 bash <(curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh) --status
 ```
 
-##### Command-Line Options Reference
+#### Command-Line Flags
 
 | Option Flag | Description | Scope / Privileges |
 | :--- | :--- | :--- |
-| `-y`, `--yes`, `--non-interactive` | Run silently without interactive prompts (installs defaults: IDE, App, CLI) | Sudo (desktop packages) |
-| `--all` | Explicitly install all three components (IDE, App, CLI) | Sudo (desktop packages) |
-| `--status` | Show installed components, versions, and repository health | **User / None** |
-| `--print-downloads` | Print official Google tarballs & package download URLs | **User / None** |
-| `--uninstall` | Cleanly remove helper-configured repositories, packages & integrations | Sudo |
-| `--cli-only` | Install only the Antigravity CLI (`agy`) into `~/.local/bin/agy` | **User only (No sudo)** |
-| `--ide-only` | Install only Antigravity IDE (code editor) via RPM/DEB | Sudo |
-| `--app-only`, `--hub-only` | Install only Antigravity App (agent platform) via RPM/DEB | Sudo |
-| `--no-cli` | Skip Antigravity CLI installation (desktop packages only) | Sudo |
+| `-y`, `--yes`, `--non-interactive` | Run without prompts (installs IDE, App, CLI) | Sudo (desktop packages) |
+| `--all` | Install all three components (IDE, App, CLI) | Sudo (desktop packages) |
+| `--status` | Show installed components, versions, and repo status | User (no sudo) |
+| `--print-downloads` | Print upstream tarball and package asset URLs | User (no sudo) |
+| `--uninstall` | Remove helper-configured repos, packages, and integrations | Sudo |
+| `--cli-only` | Install only `agy` into `~/.local/bin/agy` | User (no sudo) |
+| `--ide-only` | Install only Antigravity IDE via RPM/DEB | Sudo |
+| `--app-only`, `--hub-only` | Install only Antigravity App via RPM/DEB | Sudo |
+| `--no-cli` | Skip `agy` CLI installation | Sudo |
 | `--no-ide` | Skip Antigravity IDE installation | Sudo / User |
 | `--no-app`, `--no-hub` | Skip Antigravity App installation | Sudo / User |
-| `--no-nautilus` | Remove the file manager integrations shipped with the IDE package (alias of `--no-desktop-integrations`) | Sudo |
-| `--dry-run` | Preview what would be installed and exit without making changes | None |
-| `-h`, `--help` | Display the built-in help menu and usage examples | None |
-
+| `--no-nautilus` | Remove file manager integrations from the IDE package (alias: `--no-desktop-integrations`) | Sudo |
+| `--dry-run` | Print planned actions and exit without changes | None |
+| `-h`, `--help` | Show built-in help and examples | None |
 
 ---
 
-### Manual Installation by Distribution
+### Manual Repository Setup
+
+Prefer configuring repositories yourself without curl-to-bash? Dedicated guides are also published on the [website](https://x3m-industries.github.io/antigravity-packages/docs.html#manual-repos).
 
 <a id="fedora-dnf"></a>
-#### 🎩 Fedora, RHEL & CentOS (DNF Repository) — Antigravity Fedora DNF
+#### Fedora, RHEL & CentOS (DNF) — [Web Guide](https://x3m-industries.github.io/antigravity-packages/fedora.html)
 
 ```bash
-# 1. Add the RPM repository file to /etc/yum.repos.d/
+# 1. Add the RPM repository definition
 sudo curl -fsSL https://rpm.x3m.industries/rpm/antigravity.repo -o /etc/yum.repos.d/antigravity.repo
 
-# 2. Install Antigravity IDE & App via DNF
+# 2. Install Antigravity IDE & App
 sudo dnf install antigravity-ide antigravity
 
 # 3. Update anytime
 sudo dnf update antigravity-ide antigravity
 ```
 
----
-
 <a id="ubuntu-apt"></a>
-#### 🟠 Ubuntu, Debian, Pop!_OS & Linux Mint (APT Repository) — Antigravity Ubuntu APT / PPA
+#### Ubuntu, Debian, Pop!_OS & Linux Mint (APT) — [Web Guide](https://x3m-industries.github.io/antigravity-packages/ubuntu.html)
 
 ```bash
-# 1. Add the GPG key & APT sources (modern DEB822 format)
+# 1. Add the GPG keyring and DEB822 APT source
 sudo mkdir -p /etc/apt/keyrings
 sudo curl -fsSL https://apt.x3m.industries/deb/antigravity.gpg -o /etc/apt/keyrings/antigravity.gpg
 sudo curl -fsSL https://apt.x3m.industries/deb/antigravity.sources -o /etc/apt/sources.list.d/antigravity.sources
 
-# 2. Update index and install via APT
+# 2. Update index and install
 sudo apt update
 sudo apt install antigravity-ide antigravity
 
@@ -174,263 +168,172 @@ sudo apt install antigravity-ide antigravity
 sudo apt update && sudo apt install --only-upgrade antigravity-ide antigravity
 ```
 
----
-
 <a id="opensuse-zypper"></a>
-#### 🦎 openSUSE Tumbleweed & Leap (Zypper Repository) — Antigravity openSUSE
+#### openSUSE Tumbleweed & Leap (Zypper) — [Web Guide](https://x3m-industries.github.io/antigravity-packages/opensuse.html)
 
 ```bash
-# 1. Add the openSUSE Zypper repository & import the GPG signing key
+# 1. Add the Zypper repository and import the GPG signing key
 sudo zypper addrepo -f https://rpm.x3m.industries/rpm/ antigravity
 sudo rpm --import https://rpm.x3m.industries/rpm/RPM-GPG-KEY-antigravity
 
-# 2. Install Antigravity IDE & App via Zypper
+# 2. Install Antigravity IDE & App
 sudo zypper install antigravity-ide antigravity
 
 # 3. Update anytime
 sudo zypper refresh && sudo zypper update antigravity-ide antigravity
 ```
 
----
-
 <a id="arch-linux"></a>
-#### 🏹 Arch Linux, Manjaro & EndeavourOS — Antigravity Arch Linux
+#### Arch Linux, Manjaro & EndeavourOS — [Web Guide](https://x3m-industries.github.io/antigravity-packages/arch.html)
 
-Arch users can run Google Antigravity natively through user-space CLI, standalone PKGBUILDs, or converted DEB packages:
-
-* **Option 1: Universal CLI Installer (No root required)**
-  Install Google's terminal pair programming agent (`agy`) directly into `~/.local/bin/agy`:
+- **Option 1 — User-space CLI (`agy`, no root):**
   ```bash
   curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --cli-only
   ```
-* **Option 2: Native Arch PKGBUILD (`makepkg`)**
-  Clone this repository and run `makepkg -si` to build native Arch packages:
+- **Option 2 — Native Arch PKGBUILD (`makepkg -si`):**
   ```bash
   git clone https://github.com/x3m-industries/antigravity-packages.git
   cd antigravity-packages/pkgbuild/antigravity-ide-bin && makepkg -si
   ```
-* **Option 3: Convert DEB with `debtap`**
+- **Option 3 — Convert `.deb` with `debtap`:**
   ```bash
-  curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_2.5.5-4923483625488384.3_amd64.deb
+  curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_2.10.0-5643617398816768_amd64.deb
   debtap -u && debtap antigravity-ide_*.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst
   ```
 
 ---
 
-### 🔄 Updating Antigravity
-The repositories synchronize daily with Google's release page. To update your installation:
-* **Fedora / RHEL / Rocky (DNF):** `sudo dnf update antigravity-ide antigravity`
-* **Ubuntu / Debian / Mint (APT):** `sudo apt update && sudo apt install --only-upgrade antigravity-ide antigravity`
-* **openSUSE (Zypper):** `sudo zypper refresh && sudo zypper update antigravity-ide antigravity`
+## Standalone Package Downloads
 
----
+Direct `.rpm` and `.deb` artifacts for offline or air-gapped environments are attached to every release:
 
-## ⌨️ Antigravity CLI (`agy`) Integration
-
-Google's official CLI tool (`agy`) is designed for fast, terminal-first AI pair programming, slash commands, and background task execution.
-
-### Architecture & Auto-Updates
-- **Location:** Installed canonically to `$HOME/.local/bin/agy` (user-space, no `sudo` required).
-- **Native Auto-Updates:** Google's CLI binary includes a built-in background auto-updater that checks for releases every 15 minutes during normal CLI sessions and self-updates in place.
-- **Zero Conflict Guarantee:**
-  - If you already installed `agy`, our universal installer detects it, displays its current version, and skips re-downloading.
-  - If you run Google's official install script (`curl -fsSL https://antigravity.google/cli/install.sh | bash`) after using our installer, Google's script detects `~/.local/bin/agy` and exits cleanly.
-  - User-space isolation eliminates root-permission write errors and prevents `$PATH` shadowing issues.
-
-### CLI Usage
-```bash
-# Launch interactive terminal session
-agy
-
-# Launch in a specific project directory
-agy --add-dir ./my-project
-
-# Run a prompt non-interactively
-agy -p "Review this file for potential memory leaks"
-```
-
----
-
-## 📦 Standalone Package Downloads
-
-If you or your organization prefer installing standalone `.rpm` or `.deb` packages directly without adding package repositories:
-
-| Application | Package Format | Direct GitHub Release Assets |
+| Application | Package Format | Direct Asset Link |
 | :--- | :--- | :--- |
-| **Antigravity IDE** | `.rpm` (x86_64 / aarch64) | [Download Latest IDE .RPM](https://github.com/x3m-industries/antigravity-packages/releases/latest) |
-| **Antigravity IDE** | `.deb` (amd64 / arm64) | [Download Latest IDE .DEB](https://github.com/x3m-industries/antigravity-packages/releases/latest) |
-| **Antigravity App** | `.rpm` (x86_64 / aarch64) | [Download Latest App .RPM](https://github.com/x3m-industries/antigravity-packages/releases/latest) |
-| **Antigravity App** | `.deb` (amd64 / arm64) | [Download Latest App .DEB](https://github.com/x3m-industries/antigravity-packages/releases/latest) |
+| **Antigravity IDE** | `.rpm` (`x86_64` / `aarch64`) | [Latest IDE .RPM](https://github.com/x3m-industries/antigravity-packages/releases/latest) |
+| **Antigravity IDE** | `.deb` (`amd64` / `arm64`) | [Latest IDE .DEB](https://github.com/x3m-industries/antigravity-packages/releases/latest) |
+| **Antigravity App** | `.rpm` (`x86_64` / `aarch64`) | [Latest App .RPM](https://github.com/x3m-industries/antigravity-packages/releases/latest) |
+| **Antigravity App** | `.deb` (`amd64` / `arm64`) | [Latest App .DEB](https://github.com/x3m-industries/antigravity-packages/releases/latest) |
 
 ---
 
-## 💻 Command-Line & Desktop Integration
+## Antigravity CLI (`agy`) Integration
 
-Both packages automatically install binaries and symlinks into `/usr/bin`:
+Google's terminal agent (`agy`) installs into `$HOME/.local/bin/agy` without root privileges:
+
+- **Built-in auto-updates:** Checks upstream every 15 minutes during normal CLI sessions and updates in place.
+- **Zero conflict:** If `agy` is already installed, `install.sh` keeps it and reports its version. Running Google's official CLI script afterward also detects `~/.local/bin/agy` cleanly.
 
 ```bash
-# Open any project folder
-antigravity-ide ./my-project
-
-# Open specific files
-antigravity-ide main.py
-
-# Compare files with built-in diff viewer
-antigravity-ide --diff old.py new.py
-
-# Launch Antigravity App
-antigravity
+agy                                           # Start interactive terminal session
+agy --add-dir ./my-project                    # Open with a specific project directory
+agy -p "Review this file for memory leaks"    # Run a single non-interactive prompt
 ```
 
-### ✨ Native Desktop Features Included:
-* **GNOME Files (Nautilus) Context Menu:** Right-click any file, folder, or directory background in GNOME Files and select **"Open in Antigravity IDE"** (`/usr/share/nautilus-python/extensions/open-in-antigravity-ide.py`).
-* **Browser OAuth Callback Handling:** Separate `antigravity-ide-url-handler.desktop` with `NoDisplay=true` ensures browser OAuth redirects (`antigravity-ide://`) return seamlessly to the editor without cluttering app launchers.
-* **Workspace MIME Handling:** Pre-registered associations for `.code-workspace` and `.antigravity-workspace` files.
-* **Hardened SUID Sandboxing:** Correctly set `04755 root:root` permissions on `chrome-sandbox` binaries so Electron runs securely without insecure `--no-sandbox` flags.
-* **High-Resolution Icons:** Extracted official 512x512 application icons placed in FreeDesktop icon themes and `/usr/share/pixmaps`.
-* **System Application Menu & Fast Search:** Full FreeDesktop desktop entries with rich `Keywords=` (code, vscode, editor, ai) for GNOME Shell, KDE KRunner, COSMIC Launcher, and Rofi.
-* **Shell Autocompletion:** Native Bash (`/usr/share/bash-completion`) and Zsh (`/usr/share/zsh`) tab completions for `antigravity-ide` and `agy-ide`.
-
 ---
 
-## ⚡ Short CLI Commands (`agy`, `agy-ide`, `agy-app`)
+## Desktop & Shell Integration
 
-For fast terminal productivity, our packages and installer provide standardized, ergonomic short commands:
+Both packages install binaries and short CLI aliases under `/usr/bin`:
 
-| Command | Target Application | Description | Scope |
+| Command | Target | Description | Scope |
 | :--- | :--- | :--- | :--- |
-| **`agy`** | Antigravity CLI Agent | Google's official terminal pair programmer & background agent | User-space (`~/.local/bin/agy`) |
-| **`agy-ide`** | Antigravity IDE | Shortcut for `/usr/bin/antigravity-ide` (e.g., `agy-ide .`) | System (`/usr/bin/agy-ide`) |
-| **`agy-app`** | Antigravity App | Shortcut for `/usr/bin/antigravity` (desktop agent platform; `agy-hub` alias also supported) | System (`/usr/bin/agy-app`) |
+| **`agy`** | Antigravity CLI | Terminal agent & background runner | User-space (`~/.local/bin/agy`) |
+| **`agy-ide`** | Antigravity IDE | Alias for `/usr/bin/antigravity-ide` (e.g. `agy-ide .`) | System (`/usr/bin/agy-ide`) |
+| **`agy-app`** | Antigravity App | Alias for `/usr/bin/antigravity` (`agy-hub` kept for compatibility) | System (`/usr/bin/agy-app`) |
 
----
+```bash
+antigravity-ide ./my-project                  # Open a project folder
+antigravity-ide --diff old.py new.py          # Open built-in diff viewer
+antigravity                                   # Launch Antigravity App
+```
 
-## 📂 Multi-Desktop File Manager Right-Click Integration
+### Included Desktop Features
+- **OAuth URI Handlers:** Registers `antigravity-ide://` (`antigravity-ide-url-handler.desktop` with `NoDisplay=true`) and `antigravity://` so browser login redirects return to the app.
+- **Workspace MIME Types:** Associates `.code-workspace` and `.antigravity-workspace` files.
+- **Hardened SUID Sandbox:** Sets `04755 root:root` on `chrome-sandbox` so Electron runs under Ubuntu 24.04+ AppArmor restrictions without `--no-sandbox`.
+- **High-Resolution Icons:** Installs 512×512 application icons in `hicolor` and `/usr/share/pixmaps`.
+- **Shell Completions:** Ships Bash (`/usr/share/bash-completion`) and Zsh (`/usr/share/zsh`) completions for `antigravity-ide` and `agy-ide`.
 
-When Antigravity IDE is installed via our native packages or universal installer, it automatically configures native context menu extensions across all major Linux desktop environments:
-
-* **GNOME Files (Nautilus):** Native Python extension installed to `/usr/share/nautilus-python/extensions/open-in-antigravity-ide.py`. Supports both modern Nautilus 4.x (GTK4) and Nautilus 3.x. Restart with `nautilus -q` if needed.
-* **KDE Plasma (Dolphin):** Native KIO Service Menu installed to `/usr/share/kio/servicemenus/open-in-antigravity-ide.desktop` (and symlinked for KDE 5). Right-click any folder or file -> **"Open in Antigravity IDE"**.
-* **Linux Mint / Cinnamon (Nemo):** Native Nemo Action installed to `/usr/share/nemo/actions/open-in-antigravity-ide.nemo_action`. Right-click any folder or file in Linux Mint.
-* **MATE (Caja):** Extension installed to `/usr/share/caja-python/extensions/open-in-antigravity-ide.py`.
-* **COSMIC Desktop:** Full MIME type registration (`inode/directory`, `application/x-code-workspace`) gives native **"Open With"** integration in `cosmic-files` and fast keyword indexing in `cosmic-launcher`.
-* **Opt-Out:** The extensions ship inside the `antigravity-ide` package. If you prefer not to have them, pass `--no-desktop-integrations` to have the installer remove them (a later package upgrade restores them):
+### File Manager Right-Click Menus
+The `antigravity-ide` package installs native context menu entries across desktop environments:
+- **GNOME Files (Nautilus):** `/usr/share/nautilus-python/extensions/open-in-antigravity-ide.py` (Nautilus 4.x & 3.x; run `nautilus -q` if a restart is needed).
+- **KDE Plasma (Dolphin):** `/usr/share/kio/servicemenus/open-in-antigravity-ide.desktop`.
+- **Linux Mint / Cinnamon (Nemo):** `/usr/share/nemo/actions/open-in-antigravity-ide.nemo_action`.
+- **MATE (Caja):** `/usr/share/caja-python/extensions/open-in-antigravity-ide.py`.
+- **COSMIC Desktop:** Native `inode/directory` MIME registration for `cosmic-files` and `cosmic-launcher`.
+- **Opt-out:** Pass `--no-desktop-integrations` (or `--no-nautilus`) to `install.sh` to remove file manager extensions (subsequent package upgrades restore package-owned files):
   ```bash
   curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --no-desktop-integrations
   ```
 
 ---
 
-## 🛠️ Maintenance: Status & Clean Uninstallation
+## Maintenance: Status & Uninstallation
 
-This project is designed to be transparent, auditable, and 100% reversible:
+See the dedicated [Linux Uninstall Guide](https://x3m-industries.github.io/antigravity-packages/uninstall.html) or run directly from your terminal:
 
-### 🔍 Inspect Installation Status
-Check which components, package versions, repository files, GPG keys, and desktop extensions are active on your system:
 ```bash
+# Inspect installed versions, repo files, GPG keys, and integrations (no sudo)
 curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --status
+
+# Remove helper-configured packages, repos, keys, and integrations (preserves ~/.config and code folders)
+curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --uninstall
 ```
 
-### 🗑️ Complete Uninstallation
-
-You can cleanly uninstall Google Antigravity either via our reversible 1-command uninstaller or directly through your native package manager:
-
-* **Universal 1-Liner (Purges packages, repos, keys & extensions):**
-  ```bash
-  curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --uninstall
-  ```
-
-* **Ubuntu / Debian / Mint (APT):**
-  ```bash
-  sudo apt remove antigravity-ide antigravity && rm -f ~/.local/bin/agy
-  ```
-
-* **Fedora / RHEL / AlmaLinux (DNF):**
-  ```bash
-  sudo dnf remove antigravity-ide antigravity && rm -f ~/.local/bin/agy
-  ```
-
-* **openSUSE (Zypper):**
-  ```bash
-  sudo zypper remove antigravity-ide antigravity && rm -f ~/.local/bin/agy
-  ```
-
-* **Cleaning Conflicting Legacy `/opt` Tarball Residue:**
-  If you previously extracted Google tarballs into `/opt`, remove the orphaned files with:
-  ```bash
-  sudo rm -rf /opt/Antigravity* /opt/antigravity* && sudo rm -f /usr/local/bin/antigravity* && rm -f ~/.local/share/applications/antigravity*.desktop
-  ```
+Manual package removal:
+- **Ubuntu / Debian / Mint:** `sudo apt remove antigravity-ide antigravity && rm -f ~/.local/bin/agy`
+- **Fedora / RHEL / AlmaLinux:** `sudo dnf remove antigravity-ide antigravity && rm -f ~/.local/bin/agy`
+- **openSUSE:** `sudo zypper remove antigravity-ide antigravity && rm -f ~/.local/bin/agy`
+- **Legacy `/opt` tarball cleanup:** `sudo rm -rf /opt/Antigravity* /opt/antigravity* && sudo rm -f /usr/local/bin/antigravity* && rm -f ~/.local/share/applications/antigravity*.desktop`
 
 ---
 
-## 🤖 LLM & AI Search Index (`llms.txt`)
+## LLM & AI Search Index (`llms.txt`)
 
-For AI assistants, search crawlers, and LLM coding tools (Gemini, Perplexity, ChatGPT Search, Claude), machine-readable context files are published at:
-- **Canonical LLM Summary:** [`https://x3m-industries.github.io/antigravity-packages/llms.txt`](https://x3m-industries.github.io/antigravity-packages/llms.txt)
-- **Deep Technical Guide:** [`https://x3m-industries.github.io/antigravity-packages/llms-full.txt`](https://x3m-industries.github.io/antigravity-packages/llms-full.txt)
-
----
-
-## 📦 Packages & Architectures
-
-| Package | Description | Architectures |
-| :--- | :--- | :--- |
-| **`antigravity-ide`** | Google's VS Code–based agentic coding environment | `x86_64`, `aarch64` / `arm64` |
-| **`antigravity`** | Antigravity agent runtime & background platform | `x86_64`, `aarch64` / `arm64` |
+Machine-readable documentation for coding assistants and search crawlers:
+- **Summary:** [`https://x3m-industries.github.io/antigravity-packages/llms.txt`](https://x3m-industries.github.io/antigravity-packages/llms.txt)
+- **Full Technical Guide:** [`https://x3m-industries.github.io/antigravity-packages/llms-full.txt`](https://x3m-industries.github.io/antigravity-packages/llms-full.txt)
 
 ---
 
-## 🛡️ Security, Trust & Verification
+## Security, Trust & Verification
 
-We understand that installing developer tools and configuring software repositories requires trust. Here is how this project guarantees safety:
-
-1. **100% Upstream Google Binaries:** All applications are directly sourced from Google's official release page and verified download endpoints (`storage.googleapis.com` & `edgedl.me.gvt1.com`).
-2. **Zero Telemetry or Binary Alteration:** We do not recompile, inject, or tamper with any Google executables. We package them cleanly with standard FHS filesystem layouts (`/usr/share`, `/usr/bin`), FreeDesktop menu entries, and icons.
-3. **Auditable CI/CD:** Every single package is built, smoke-tested, and signed in public via [GitHub Actions](https://github.com/x3m-industries/antigravity-packages/actions) using transparent, reproducible Python scripts.
-4. **Cryptographically Signed:** Every release and repository index is signed with our maintainer GPG key:
-   * **Packager:** `X3M Antigravity Packagers <packaging@x3m.industries>`
-   * **Key ID:** `7A48CA4D7E7B6601`
-   * **Fingerprint:** `E83A 23BC 57FE 6953 E4B5  F465 7A48 CA4D 7E7B 6601`
-   * **Public Key:** [RPM-GPG-KEY-antigravity](https://x3m-industries.github.io/antigravity-packages/RPM-GPG-KEY-antigravity)
+1. **Unmodified Upstream Binaries:** Tarballs are fetched directly from Google's official download endpoints (`storage.googleapis.com` and `edgedl.me.gvt1.com`).
+2. **Standard FHS Packaging:** Binaries are packaged as-is with standard `/usr/share` + `/usr/bin` paths, desktop entries, and icons.
+3. **Public CI/CD:** Every release is built, GPG-signed, and smoke-tested in Fedora, Ubuntu, and openSUSE containers via [GitHub Actions](https://github.com/x3m-industries/antigravity-packages/actions).
+4. **GPG Signing Key:**
+   - **Packager:** `X3M Antigravity Packagers <packaging@x3m.industries>`
+   - **Key ID:** `7A48CA4D7E7B6601`
+   - **Fingerprint:** `E83A 23BC 57FE 6953 E4B5  F465 7A48 CA4D 7E7B 6601`
+   - **Public Key:** [RPM-GPG-KEY-antigravity](https://x3m-industries.github.io/antigravity-packages/RPM-GPG-KEY-antigravity)
 
 ---
 
-## ⚙️ Development & Automation
+## Development & Automation
 
-### How it works
-1. **Daily Upstream Check:** A GitHub Actions cron job runs daily at `02:30 UTC` to check [antigravity.google/download](https://antigravity.google/download) for new releases.
-2. **Automated Packaging:** When a new version is detected, the workflow downloads the official tarballs for both `x86_64` and `aarch64`.
-3. **Signing & Deployment:** Packages are signed with GPG, uploaded to GitHub Releases (handling >100 MB assets), and repository metadata (`repodata/` and `Packages.gz`) is refreshed on GitHub Pages.
+### Pipeline Overview
+1. **Daily Check:** GitHub Actions runs at `02:30 UTC` to check [antigravity.google/download](https://antigravity.google/download) and upstream auto-updater endpoints.
+2. **Delta Builds:** Only updated applications are rebuilt for `x86_64` and `aarch64`; unchanged packages are reused from the previous release.
+3. **Signing, Smoke Tests & Publish:** Packages are GPG-signed, tested in containers, attached to a GitHub Release, and indexed into GitHub Pages (`repodata/` and APT `Packages.gz`).
 
 ### Local Development
-This repository uses [mise](https://mise.jdx.dev/) for local environment management:
+Uses [mise](https://mise.jdx.dev/) for tool management:
 
 ```bash
-# Clone the repository
 git clone https://github.com/x3m-industries/antigravity-packages.git
 cd antigravity-packages
-
-# Install required tools
 mise install
-
-# Check upstream release status
 python3 scripts/check_upstream.py
 ```
 
-### 📊 Download & Usage Analytics
-
-Track real-time downloads across packages, architectures, and distro formats:
-
+### Download Analytics
 ```bash
-# Display download metrics dashboard
-./scripts/stats.py
-
-# Export raw JSON metrics
-./scripts/stats.py --json
+./scripts/stats.py         # Print download summary across package, format, and arch
+./scripts/stats.py --json  # Export raw JSON metrics
 ```
 
 ---
 
 <p align="center">
-  Architected &amp; maintained by <a href="https://www.linkedin.com/in/stevenceuppens/"><strong>Steven Ceuppens</strong></a> at <a href="https://x3m.industries"><strong>X3M Industries</strong></a>
+  Maintained by <a href="https://www.linkedin.com/in/stevenceuppens/"><strong>Steven Ceuppens</strong></a> at <a href="https://x3m.industries"><strong>X3M Industries</strong></a>
 </p>

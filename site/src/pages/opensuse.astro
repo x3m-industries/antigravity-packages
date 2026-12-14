@@ -64,6 +64,7 @@ const howTo: HowToSchema = {
     <div class="doc-breadcrumb">
       <a href={siteConfig.baseUrl}>Home</a>
       <span>/</span>
+      <span class="distro-dot dot-suse" aria-hidden="true"></span>
       <span>openSUSE Zypper Guide</span>
     </div>
     <h1 class="doc-title">Install Google Antigravity on openSUSE (Tumbleweed &amp; Leap)</h1>
@@ -71,15 +72,15 @@ const howTo: HowToSchema = {
   </header>
 
   <nav class="toc-bar" aria-label="openSUSE sections">
-    <a href="#zypper-setup" class="toc-link">🦎 Zypper Repo Setup</a>
-    <a href="#opensuse-cli" class="toc-link">⚡ 1-Line Universal Installer</a>
-    <a href="#opensuse-migrate" class="toc-link">🔄 Migrate Old Repo</a>
-    <a href="#faq" class="toc-link">❓ openSUSE FAQ</a>
+    <a href="#zypper-setup" class="toc-link">Zypper Repo Setup</a>
+    <a href="#opensuse-cli" class="toc-link">1-Line Universal Installer</a>
+    <a href="#opensuse-migrate" class="toc-link">Migrate Old Repo</a>
+    <a href="#faq" class="toc-link">openSUSE FAQ</a>
   </nav>
 
   <main id="main-content">
     <section class="doc-section" id="zypper-setup">
-      <h2 class="section-heading"><span>🦎</span> Manual Zypper Repository Setup (Recommended)</h2>
+      <h2 class="section-heading">Manual Zypper Repository Setup (Recommended)</h2>
       <div class="doc-card">
         <h3 class="card-subtitle">1. Add Repository &amp; Import GPG Signing Key</h3>
         <CopyCodeBlock code="sudo zypper addrepo -f https://rpm.x3m.industries/rpm/ antigravity && sudo rpm --import https://rpm.x3m.industries/rpm/RPM-GPG-KEY-antigravity" />
@@ -91,7 +92,7 @@ const howTo: HowToSchema = {
     </section>
 
     <section class="doc-section" id="opensuse-cli">
-      <h2 class="section-heading"><span>⚡</span> Universal 1-Line Installer (IDE + App + <code>agy</code> CLI)</h2>
+      <h2 class="section-heading">Universal 1-Line Installer (IDE + App + <code>agy</code> CLI)</h2>
       <p class="section-desc">Auto-detects openSUSE Tumbleweed/Leap, configures Zypper with <code>rpm.x3m.industries</code>, imports the GPG key, and installs the user-space <code>agy</code> CLI agent:</p>
       <div class="doc-card">
         <CopyCodeBlock code="curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash" />
@@ -99,7 +100,7 @@ const howTo: HowToSchema = {
     </section>
 
     <section class="doc-section" id="opensuse-migrate">
-      <h2 class="section-heading"><span>🔄</span> Migrating from the Legacy <code>github.io</code> RPM URL</h2>
+      <h2 class="section-heading">Migrating from the Legacy <code>github.io</code> RPM URL</h2>
       <p class="section-desc">Because <code>libzypp</code> ignores <code>xml:base</code> attributes in RPM metadata, Zypper requires <code>https://rpm.x3m.industries/rpm/</code>. If you added the old URL previously, switch in one line:</p>
       <div class="doc-card">
         <CopyCodeBlock code="sudo zypper removerepo antigravity && sudo zypper addrepo -f https://rpm.x3m.industries/rpm/ antigravity && sudo rpm --import https://rpm.x3m.industries/rpm/RPM-GPG-KEY-antigravity && sudo zypper refresh" />
@@ -107,13 +108,15 @@ const howTo: HowToSchema = {
     </section>
 
     <section class="doc-section" id="faq">
-      <h2 class="section-heading"><span>❓</span> openSUSE FAQ</h2>
-      {faqs.map((faq, index) => (
-        <details class="faq-item" open={index === 0}>
-          <summary>{faq.q}</summary>
-          <div class="faq-answer" set:html={faq.a} />
-        </details>
-      ))}
+      <h2 class="section-heading">openSUSE FAQ</h2>
+      <div class="faq-list">
+        {faqs.map((faq, index) => (
+          <details class="faq-item" open={index === 0}>
+            <summary>{faq.q}</summary>
+            <div class="faq-answer" set:html={faq.a} />
+          </details>
+        ))}
+      </div>
     </section>
   </main>
 </BaseLayout>

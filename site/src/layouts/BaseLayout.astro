@@ -213,8 +213,18 @@ const structuredData = {
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
+  <script is:inline>
+    (function () {
+      try {
+        var saved = localStorage.getItem('agy-theme');
+        document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXTD2B1XB0"></script>
   <script is:inline>
@@ -275,7 +285,7 @@ const structuredData = {
   <!-- Preconnect & Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
   <Navbar currentPage={currentPage} />
@@ -284,6 +294,22 @@ const structuredData = {
     <Footer currentPage={currentPage} />
   </div>
   <script is:inline>
+    window.toggleTheme = function() {
+      var current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+      var next = current === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('agy-theme', next);
+      } catch (e) {}
+      var btn = document.getElementById('theme-toggle-btn');
+      if (btn) {
+        var isLight = next === 'light';
+        btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+        btn.setAttribute('title', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+        btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+      }
+    };
+
     window.copyCode = function(btn) {
       const container = btn.closest('.code-block');
       const codeEl = container ? container.querySelector('code') : null;
@@ -317,6 +343,13 @@ const structuredData = {
     };
 
     document.addEventListener('DOMContentLoaded', () => {
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      if (themeBtn) {
+        var isLight = document.documentElement.dataset.theme === 'light';
+        themeBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+        themeBtn.setAttribute('title', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+        themeBtn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+      }
       document.querySelectorAll('details.faq-item').forEach((detailsEl) => {
         detailsEl.addEventListener('toggle', () => {
           if (detailsEl.open && typeof gtag === 'function') {

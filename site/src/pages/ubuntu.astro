@@ -64,6 +64,7 @@ const howTo: HowToSchema = {
     <div class="doc-breadcrumb">
       <a href={siteConfig.baseUrl}>Home</a>
       <span>/</span>
+      <span class="distro-dot dot-ubuntu" aria-hidden="true"></span>
       <span>Ubuntu &amp; Debian APT Guide</span>
     </div>
     <h1 class="doc-title">Install &amp; Update Google Antigravity on Ubuntu, Debian &amp; Linux Mint</h1>
@@ -71,15 +72,15 @@ const howTo: HowToSchema = {
   </header>
 
   <nav class="toc-bar" aria-label="Ubuntu sections">
-    <a href="#apt-setup" class="toc-link">🟠 APT Repository Setup</a>
-    <a href="#apt-update" class="toc-link">🔄 Updating via APT</a>
-    <a href="#ubuntu-cli" class="toc-link">⚡ 1-Line Installer</a>
-    <a href="#faq" class="toc-link">❓ Ubuntu / Debian FAQ</a>
+    <a href="#apt-setup" class="toc-link">APT Repository Setup</a>
+    <a href="#apt-update" class="toc-link">Updating via APT</a>
+    <a href="#ubuntu-cli" class="toc-link">1-Line Installer</a>
+    <a href="#faq" class="toc-link">Ubuntu / Debian FAQ</a>
   </nav>
 
   <main id="main-content">
     <section class="doc-section" id="apt-setup">
-      <h2 class="section-heading"><span>🟠</span> Manual APT Repository Setup (Modern DEB822 Format)</h2>
+      <h2 class="section-heading">Manual APT Repository Setup (Modern DEB822 Format)</h2>
       <div class="doc-card">
         <h3 class="card-subtitle">1. Add Signed GPG Keyring &amp; Repository Source</h3>
         <CopyCodeBlock code="sudo mkdir -p /etc/apt/keyrings && sudo curl -fsSL https://apt.x3m.industries/deb/antigravity.gpg -o /etc/apt/keyrings/antigravity.gpg && sudo curl -fsSL https://apt.x3m.industries/deb/antigravity.sources -o /etc/apt/sources.list.d/antigravity.sources" />
@@ -89,7 +90,7 @@ const howTo: HowToSchema = {
     </section>
 
     <section class="doc-section" id="apt-update">
-      <h2 class="section-heading"><span>🔄</span> How to Update Google Antigravity on Ubuntu &amp; Debian</h2>
+      <h2 class="section-heading">How to Update Google Antigravity on Ubuntu &amp; Debian</h2>
       <p class="section-desc">Packages sync daily from Google’s official CDN. Upgrade only Antigravity without touching other system packages:</p>
       <div class="doc-card">
         <CopyCodeBlock code="sudo apt update && sudo apt install --only-upgrade antigravity-ide antigravity" />
@@ -98,20 +99,22 @@ const howTo: HowToSchema = {
     </section>
 
     <section class="doc-section" id="ubuntu-cli">
-      <h2 class="section-heading"><span>⚡</span> Universal 1-Line Installer (IDE + App + <code>agy</code> CLI + Nautilus/Nemo)</h2>
+      <h2 class="section-heading">Universal 1-Line Installer (IDE + App + <code>agy</code> CLI + Nautilus/Nemo)</h2>
       <div class="doc-card">
         <CopyCodeBlock code="curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash" />
       </div>
     </section>
 
     <section class="doc-section" id="faq">
-      <h2 class="section-heading"><span>❓</span> Ubuntu, Debian &amp; Mint FAQ</h2>
-      {faqs.map((faq, index) => (
-        <details class="faq-item" open={index === 0}>
-          <summary>{faq.q}</summary>
-          <div class="faq-answer" set:html={faq.a} />
-        </details>
-      ))}
+      <h2 class="section-heading">Ubuntu, Debian &amp; Mint FAQ</h2>
+      <div class="faq-list">
+        {faqs.map((faq, index) => (
+          <details class="faq-item" open={index === 0}>
+            <summary>{faq.q}</summary>
+            <div class="faq-answer" set:html={faq.a} />
+          </details>
+        ))}
+      </div>
     </section>
   </main>
 </BaseLayout>

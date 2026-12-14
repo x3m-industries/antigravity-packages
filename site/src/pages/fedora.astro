@@ -64,6 +64,7 @@ const howTo: HowToSchema = {
     <div class="doc-breadcrumb">
       <a href={siteConfig.baseUrl}>Home</a>
       <span>/</span>
+      <span class="distro-dot dot-fedora" aria-hidden="true"></span>
       <span>Fedora &amp; RHEL DNF Guide</span>
     </div>
     <h1 class="doc-title">Install Google Antigravity on Fedora, RHEL &amp; Rocky Linux (DNF)</h1>
@@ -71,15 +72,15 @@ const howTo: HowToSchema = {
   </header>
 
   <nav class="toc-bar" aria-label="Fedora sections">
-    <a href="#dnf-setup" class="toc-link">🎩 Manual DNF Setup</a>
-    <a href="#fedora-cli" class="toc-link">⚡ 1-Line Installer &amp; CLI</a>
-    <a href="#fedora-verify" class="toc-link">🔐 Verify GPG Signature</a>
-    <a href="#faq" class="toc-link">❓ Fedora FAQ</a>
+    <a href="#dnf-setup" class="toc-link">Manual DNF Setup</a>
+    <a href="#fedora-cli" class="toc-link">1-Line Installer &amp; CLI</a>
+    <a href="#fedora-verify" class="toc-link">Verify GPG Signature</a>
+    <a href="#faq" class="toc-link">Fedora FAQ</a>
   </nav>
 
   <main id="main-content">
     <section class="doc-section" id="dnf-setup">
-      <h2 class="section-heading"><span>🎩</span> Manual DNF Repository Setup (No Curl-to-Bash)</h2>
+      <h2 class="section-heading">Manual DNF Repository Setup (No Curl-to-Bash)</h2>
       <div class="doc-card">
         <h3 class="card-subtitle">1. Add <code>/etc/yum.repos.d/antigravity.repo</code></h3>
         <CopyCodeBlock code="sudo curl -fsSL https://rpm.x3m.industries/rpm/antigravity.repo -o /etc/yum.repos.d/antigravity.repo" />
@@ -91,7 +92,7 @@ const howTo: HowToSchema = {
     </section>
 
     <section class="doc-section" id="fedora-cli">
-      <h2 class="section-heading"><span>⚡</span> 1-Line Installer (IDE + App + <code>agy</code> CLI)</h2>
+      <h2 class="section-heading">1-Line Installer (IDE + App + <code>agy</code> CLI)</h2>
       <div class="doc-card">
         <h3 class="card-subtitle">Full Suite on Fedora / Nobara / RHEL</h3>
         <CopyCodeBlock code="curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash" />
@@ -101,7 +102,7 @@ const howTo: HowToSchema = {
     </section>
 
     <section class="doc-section" id="fedora-verify">
-      <h2 class="section-heading"><span>🔐</span> Cryptographic Verification &amp; Standalone RPMs</h2>
+      <h2 class="section-heading">Cryptographic Verification &amp; Standalone RPMs</h2>
       <p class="section-desc">Every package and repository index is signed with maintainer key <code>{siteConfig.gpg.fingerprint}</code>. Need offline <code>.rpm</code> files for air-gapped RHEL servers? Download them directly from <a href={siteConfig.repo.releasesUrl} target="_blank" rel="noopener noreferrer" style="color:var(--accent);">GitHub Releases</a>.</p>
       <div class="doc-card">
         <CopyCodeBlock code="rpm -qi antigravity-ide antigravity | grep -E 'Name|Version|Release|Signature'" />
@@ -109,13 +110,15 @@ const howTo: HowToSchema = {
     </section>
 
     <section class="doc-section" id="faq">
-      <h2 class="section-heading"><span>❓</span> Fedora &amp; RHEL FAQ</h2>
-      {faqs.map((faq, index) => (
-        <details class="faq-item" open={index === 0}>
-          <summary>{faq.q}</summary>
-          <div class="faq-answer" set:html={faq.a} />
-        </details>
-      ))}
+      <h2 class="section-heading">Fedora &amp; RHEL FAQ</h2>
+      <div class="faq-list">
+        {faqs.map((faq, index) => (
+          <details class="faq-item" open={index === 0}>
+            <summary>{faq.q}</summary>
+            <div class="faq-answer" set:html={faq.a} />
+          </details>
+        ))}
+      </div>
     </section>
   </main>
 </BaseLayout>

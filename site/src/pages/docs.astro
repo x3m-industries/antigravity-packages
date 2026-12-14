@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyCodeBlock from '../components/CopyCodeBlock.astro';
 import { siteConfig, currentVersions } from '../data/siteConfig';
 ---
 
@@ -16,29 +17,29 @@ import { siteConfig, currentVersions } from '../data/siteConfig';
       <span>Documentation &amp; Reference</span>
     </div>
     <h1 class="doc-title">Google Antigravity Linux Packages — Developer &amp; Enterprise Documentation</h1>
-    <p class="doc-subtitle">Exhaustive command-line parameters, manual RPM &amp; DEB repository setup without curl scripts, GNOME Files integration internals, and cryptographic security verification.</p>
+    <p class="doc-subtitle">Command-line flags, manual RPM &amp; DEB repository setup without curl scripts, file manager integration paths, and GPG verification.</p>
   </header>
 
   <!-- Quick Jump Bar -->
   <nav class="toc-bar" aria-label="Table of contents">
-    <a href="#cli-reference" class="toc-link">⚡ CLI Options Reference</a>
-    <a href="#maintenance" class="toc-link">🔍 Status &amp; Uninstall</a>
-    <a href="#manual-repos" class="toc-link">🐧 Manual Repositories</a>
-    <a href="#fedora-dnf" class="toc-link">🎩 Fedora DNF</a>
-    <a href="#ubuntu-apt" class="toc-link">🟠 Ubuntu APT / PPA</a>
-    <a href="#opensuse-zypper" class="toc-link">🦎 openSUSE Zypper</a>
-    <a href="#nautilus" class="toc-link">📂 GNOME Files (Nautilus)</a>
-    <a href="#arch" class="toc-link">🏹 Arch Linux Setup</a>
-    <a href="#troubleshooting" class="toc-link">🛠️ Troubleshooting &amp; Fixes</a>
-    <a href="#security" class="toc-link">🔐 GPG Verification</a>
-    <a href="#faq" class="toc-link">❓ Complete FAQ Archive</a>
+    <a href="#cli-reference" class="toc-link">CLI Options</a>
+    <a href="#maintenance" class="toc-link">Status &amp; Uninstall</a>
+    <a href="#manual-repos" class="toc-link">Manual Repositories</a>
+    <a href="#fedora-dnf" class="toc-link"><span class="distro-dot dot-fedora" aria-hidden="true"></span>Fedora DNF</a>
+    <a href="#ubuntu-apt" class="toc-link"><span class="distro-dot dot-ubuntu" aria-hidden="true"></span>Ubuntu APT</a>
+    <a href="#opensuse-zypper" class="toc-link"><span class="distro-dot dot-suse" aria-hidden="true"></span>openSUSE Zypper</a>
+    <a href="#nautilus" class="toc-link">File Managers</a>
+    <a href="#arch" class="toc-link"><span class="distro-dot dot-arch" aria-hidden="true"></span>Arch Linux</a>
+    <a href="#troubleshooting" class="toc-link">Troubleshooting</a>
+    <a href="#security" class="toc-link">GPG Verification</a>
+    <a href="#faq" class="toc-link">FAQ Archive</a>
   </nav>
 
   <main id="main-content">
     <!-- Section 1: Universal Installer CLI Reference -->
     <section class="doc-section" id="cli-reference">
-      <h2 class="section-heading"><span>⚡</span> Universal Installer CLI Reference</h2>
-      <p class="section-desc">The universal installer script (<code>install.sh</code>) accepts command-line parameters for unattended CI/CD automation, component selection, diagnostic inspection, and clean uninstallation.</p>
+      <h2 class="section-heading">Universal Installer CLI Reference</h2>
+      <p class="section-desc"><code>install.sh</code> accepts flags for unattended setups, single-component installs, status checks, and clean removal.</p>
 
       <div class="table-wrapper">
         <table class="doc-table">
@@ -127,327 +128,191 @@ import { siteConfig, currentVersions } from '../data/siteConfig';
 
     <!-- Section 2: Maintenance & Uninstallation -->
     <section class="doc-section" id="maintenance">
-      <h2 class="section-heading"><span>🛠️</span> Maintenance: Status &amp; Complete Uninstallation</h2>
-      <p class="section-desc">Our distribution infrastructure is designed to be transparent, auditable, and 100% reversible. Whether you installed via our universal script or native system package managers, you can cleanly remove components without leaving orphaned files.</p>
+      <h2 class="section-heading">Maintenance: Status &amp; Uninstallation</h2>
+      <p class="section-desc">Inspect active repositories and packages, or cleanly remove everything installed by the helper without touching your project folders or <code>~/.config</code>.</p>
 
       <div class="doc-card">
-        <h3 class="card-subtitle">🔍 Inspect Installation Status</h3>
+        <h3 class="card-subtitle">Inspect Installation Status</h3>
         <p class="section-desc">Check which applications, versions, repository definitions, GPG keys, and desktop extensions are active on your system (works without sudo):</p>
-        <div class="code-block">
-          <code>curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --status</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --status" />
       </div>
 
       <div class="doc-card">
-        <h3 class="card-subtitle">⚡ Universal 1-Command Reversible Uninstallation</h3>
-        <p class="section-desc">Cleanly remove packages via your native package manager (<code>dnf</code>, <code>apt</code>, or <code>zypper</code>), purge repository definitions, delete GPG keyrings, remove desktop menu entries, and eliminate file manager extensions while safely preserving your personal project workspaces in <code>~/.config</code> and <code>$HOME</code>:</p>
-        <div class="code-block">
-          <code>curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --uninstall</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <h3 class="card-subtitle">Universal 1-Command Uninstallation</h3>
+        <p class="section-desc">Remove packages via your native package manager (<code>dnf</code>, <code>apt</code>, or <code>zypper</code>), purge repository definitions, delete GPG keyrings, remove desktop menu entries, and clean up file manager extensions while keeping your project workspaces intact:</p>
+        <CopyCodeBlock code="curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --uninstall" />
       </div>
 
       <div class="doc-card" id="uninstall-ubuntu">
-        <h3 class="card-subtitle">🟠 How to Uninstall from Ubuntu, Debian &amp; Linux Mint (APT)</h3>
+        <h3 class="card-subtitle"><span class="distro-dot dot-ubuntu" aria-hidden="true"></span> Uninstall from Ubuntu, Debian &amp; Linux Mint (APT)</h3>
         <p class="section-desc">1. Remove the native DEB packages and user-space CLI agent:</p>
-        <div class="code-block">
-          <code>sudo apt remove antigravity-ide antigravity &amp;&amp; rm -f ~/.local/bin/agy</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo apt remove antigravity-ide antigravity && rm -f ~/.local/bin/agy" />
         <p class="section-desc">2. (Optional) Remove the configured APT repository source and GPG keyring:</p>
-        <div class="code-block">
-          <code>sudo rm -f /etc/apt/sources.list.d/antigravity.sources /etc/apt/sources.list.d/antigravity.list /etc/apt/keyrings/antigravity.gpg &amp;&amp; sudo apt update</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo rm -f /etc/apt/sources.list.d/antigravity.sources /etc/apt/sources.list.d/antigravity.list /etc/apt/keyrings/antigravity.gpg && sudo apt update" />
       </div>
 
       <div class="doc-card" id="uninstall-fedora">
-        <h3 class="card-subtitle">🎩 How to Uninstall from Fedora, RHEL &amp; AlmaLinux (DNF)</h3>
+        <h3 class="card-subtitle"><span class="distro-dot dot-fedora" aria-hidden="true"></span> Uninstall from Fedora, RHEL &amp; AlmaLinux (DNF)</h3>
         <p class="section-desc">1. Remove the RPM packages and user-space CLI agent:</p>
-        <div class="code-block">
-          <code>sudo dnf remove antigravity-ide antigravity &amp;&amp; rm -f ~/.local/bin/agy</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo dnf remove antigravity-ide antigravity && rm -f ~/.local/bin/agy" />
         <p class="section-desc">2. (Optional) Remove the RPM repository definition:</p>
-        <div class="code-block">
-          <code>sudo rm -f /etc/yum.repos.d/antigravity.repo</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo rm -f /etc/yum.repos.d/antigravity.repo" />
       </div>
 
       <div class="doc-card" id="uninstall-opt">
-        <h3 class="card-subtitle">🧹 Clean Up Conflicting Manual /opt Tarball Extractions</h3>
-        <p class="section-desc">If you previously followed online tutorials extracting Google tarballs into <code>/opt</code>, root-owned files may break Electron in-app updates and shadow packages in your <code>$PATH</code>. Completely purge leftover manual extractions with:</p>
-        <div class="code-block">
-          <code>sudo rm -rf /opt/Antigravity* /opt/antigravity* &amp;&amp; sudo rm -f /usr/local/bin/antigravity* &amp;&amp; rm -f ~/.local/share/applications/antigravity*.desktop</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <h3 class="card-subtitle">Clean Up Conflicting Manual /opt Tarball Extractions</h3>
+        <p class="section-desc">If you previously unpacked Google tarballs into <code>/opt</code>, root-owned files can break Electron updates and shadow system binaries in <code>$PATH</code>. Remove leftover manual files with:</p>
+        <CopyCodeBlock code="sudo rm -rf /opt/Antigravity* /opt/antigravity* && sudo rm -f /usr/local/bin/antigravity* && rm -f ~/.local/share/applications/antigravity*.desktop" />
       </div>
     </section>
 
     <!-- Section 3: Manual Repository Configuration -->
     <section class="doc-section" id="manual-repos">
-      <h2 class="section-heading"><span>🐧</span> Manual Repository Setup (Without curl scripts)</h2>
-      <p class="section-desc">Enterprise environments and security-conscious administrators can configure repositories directly using native system commands.</p>
+      <h2 class="section-heading">Manual Repository Setup (Without curl scripts)</h2>
+      <p class="section-desc">Prefer configuring repositories directly without piping a script to bash? Use the native commands below.</p>
 
       <div class="doc-card" id="fedora-dnf">
-        <h3 class="card-subtitle">🎩 Fedora, RHEL &amp; CentOS (DNF Repository) — Antigravity Fedora DNF</h3>
+        <h3 class="card-subtitle"><span class="distro-dot dot-fedora" aria-hidden="true"></span> Fedora, RHEL &amp; CentOS (DNF Repository) — Antigravity Fedora DNF</h3>
         <p class="section-desc">1. Add the RPM repository file to <code>/etc/yum.repos.d/</code>:</p>
-        <div class="code-block">
-          <code>sudo curl -fsSL https://rpm.x3m.industries/rpm/antigravity.repo -o /etc/yum.repos.d/antigravity.repo</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo curl -fsSL https://rpm.x3m.industries/rpm/antigravity.repo -o /etc/yum.repos.d/antigravity.repo" />
         <p class="section-desc">2. Install the applications:</p>
-        <div class="code-block">
-          <code>sudo dnf install antigravity-ide antigravity</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo dnf install antigravity-ide antigravity" />
         <p class="section-desc">3. Receive automatic updates during your normal system upgrades:</p>
-        <div class="code-block">
-          <code>sudo dnf update antigravity-ide antigravity</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo dnf update antigravity-ide antigravity" />
       </div>
 
       <div class="doc-card" id="ubuntu-apt">
-        <h3 class="card-subtitle">🟠 Ubuntu, Debian, Pop!_OS &amp; Mint (APT Repository) — Antigravity Ubuntu PPA / APT</h3>
+        <h3 class="card-subtitle"><span class="distro-dot dot-ubuntu" aria-hidden="true"></span> Ubuntu, Debian, Pop!_OS &amp; Mint (APT Repository) — Antigravity Ubuntu PPA / APT</h3>
         <p class="section-desc">1. Add the binary GPG keyring and modern DEB822 repository definition:</p>
-        <div class="code-block">
-          <code>sudo mkdir -p /etc/apt/keyrings &amp;&amp; sudo curl -fsSL https://apt.x3m.industries/deb/antigravity.gpg -o /etc/apt/keyrings/antigravity.gpg &amp;&amp; sudo curl -fsSL https://apt.x3m.industries/deb/antigravity.sources -o /etc/apt/sources.list.d/antigravity.sources</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo mkdir -p /etc/apt/keyrings && sudo curl -fsSL https://apt.x3m.industries/deb/antigravity.gpg -o /etc/apt/keyrings/antigravity.gpg && sudo curl -fsSL https://apt.x3m.industries/deb/antigravity.sources -o /etc/apt/sources.list.d/antigravity.sources" />
         <p class="section-desc">2. Update index and install packages:</p>
-        <div class="code-block">
-          <code>sudo apt update &amp;&amp; sudo apt install antigravity-ide antigravity</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo apt update && sudo apt install antigravity-ide antigravity" />
         <p class="section-desc">3. Upgrade anytime with:</p>
-        <div class="code-block">
-          <code>sudo apt update &amp;&amp; sudo apt install --only-upgrade antigravity-ide antigravity</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo apt update && sudo apt install --only-upgrade antigravity-ide antigravity" />
       </div>
 
       <div class="doc-card" id="opensuse-zypper">
-        <h3 class="card-subtitle">🦎 openSUSE Tumbleweed &amp; Leap (Zypper Repository) — Antigravity openSUSE</h3>
+        <h3 class="card-subtitle"><span class="distro-dot dot-suse" aria-hidden="true"></span> openSUSE Tumbleweed &amp; Leap (Zypper Repository) — Antigravity openSUSE</h3>
         <p class="section-desc">1. Add repository and import the ASCII-armored GPG key:</p>
-        <div class="code-block">
-          <code>sudo zypper addrepo -f https://rpm.x3m.industries/rpm/ antigravity &amp;&amp; sudo rpm --import https://rpm.x3m.industries/rpm/RPM-GPG-KEY-antigravity</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo zypper addrepo -f https://rpm.x3m.industries/rpm/ antigravity && sudo rpm --import https://rpm.x3m.industries/rpm/RPM-GPG-KEY-antigravity" />
         <p class="section-desc">2. Install packages:</p>
-        <div class="code-block">
-          <code>sudo zypper install antigravity-ide antigravity</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="sudo zypper install antigravity-ide antigravity" />
       </div>
     </section>
 
     <!-- Section 4: Multi-Desktop File Manager Integrations -->
     <section class="doc-section" id="nautilus">
-      <h2 class="section-heading"><span>📂</span> Multi-Desktop File Manager Right-Click Integration</h2>
-      <p class="section-desc">The universal installer and native RPM/DEB packages automatically configure native context menus and right-click actions across all major Linux desktop environments:</p>
+      <h2 class="section-heading">Multi-Desktop File Manager Right-Click Integration</h2>
+      <p class="section-desc">The <code>antigravity-ide</code> RPM and DEB packages ship native right-click actions across major Linux desktop environments:</p>
 
       <div class="doc-card">
         <h3 class="card-subtitle">GNOME Files (Nautilus) &amp; MATE (Caja)</h3>
-        <ul style="margin: 8px 0 16px 20px; color: var(--text-muted); line-height: 1.8;">
+        <ul class="doc-list">
           <li><strong>Right-click files or project directories:</strong> Adds <em>"Open in Antigravity IDE"</em>.</li>
           <li><strong>Right-click directory background:</strong> Adds <em>"Open Folder in Antigravity IDE"</em>.</li>
-          <li><strong>Compatibility:</strong> Fully supports Nautilus 4.x (GNOME 43+ / GTK4), Nautilus 3.x, and Caja.</li>
+          <li><strong>Compatibility:</strong> Supports Nautilus 4.x (GNOME 43+ / GTK4), Nautilus 3.x, and Caja.</li>
           <li><strong>File locations:</strong> <code>/usr/share/nautilus-python/extensions/open-in-antigravity-ide.py</code> and <code>/usr/share/caja-python/extensions/</code>.</li>
         </ul>
         <p class="section-desc">If the context menu does not appear immediately after installation, restart Nautilus:</p>
-        <div class="code-block">
-          <code>nautilus -q</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <CopyCodeBlock code="nautilus -q" />
       </div>
 
-      <div class="doc-card" style="margin-top: 20px;">
+      <div class="doc-card">
         <h3 class="card-subtitle">KDE Plasma (Dolphin)</h3>
-        <p class="section-desc">Configured via native KIO Service Menu (<code>/usr/share/kio/servicemenus/open-in-antigravity-ide.desktop</code>). Right-clicking any folder or file displays <em>"Open in Antigravity IDE"</em> at top level with zero extra Python dependencies.</p>
+        <p class="section-desc">Configured via native KIO Service Menu (<code>/usr/share/kio/servicemenus/open-in-antigravity-ide.desktop</code>). Right-clicking any folder or file displays <em>"Open in Antigravity IDE"</em> with zero extra Python dependencies.</p>
       </div>
 
-      <div class="doc-card" style="margin-top: 20px;">
+      <div class="doc-card">
         <h3 class="card-subtitle">Linux Mint / Cinnamon (Nemo)</h3>
         <p class="section-desc">Configured via native Nemo Action (<code>/usr/share/nemo/actions/open-in-antigravity-ide.nemo_action</code>). Right-clicking any file or folder in Linux Mint opens it directly in Antigravity IDE.</p>
       </div>
 
-      <div class="doc-card" style="margin-top: 20px;">
+      <div class="doc-card">
         <h3 class="card-subtitle">COSMIC Desktop (Pop!_OS &amp; COSMIC)</h3>
-        <p class="section-desc">Full FreeDesktop MIME type integration (<code>inode/directory</code>, <code>application/x-code-workspace</code>) automatically surfaces Antigravity IDE in <strong>cosmic-files</strong> "Open With" menus and enables instant discovery in <strong>cosmic-launcher</strong> search.</p>
+        <p class="section-desc">Full FreeDesktop MIME type registration (<code>inode/directory</code>, <code>application/x-code-workspace</code>) surfaces Antigravity IDE in <strong>cosmic-files</strong> "Open With" menus and <strong>cosmic-launcher</strong> search.</p>
       </div>
     </section>
 
     <!-- Section 5: Arch Linux & Conversion -->
     <section class="doc-section" id="arch">
-      <h2 class="section-heading"><span>🏹</span> Arch Linux, Manjaro &amp; EndeavourOS — Antigravity Arch Linux</h2>
-      <p class="section-desc">Arch Linux developers can run Google Antigravity using our native user-space installer, standalone Arch PKGBUILD templates, or converted Debian packages.</p>
+      <h2 class="section-heading"><span class="distro-dot dot-arch" aria-hidden="true"></span> Arch Linux, Manjaro &amp; EndeavourOS — Antigravity Arch Linux</h2>
+      <p class="section-desc">Run Google Antigravity on Arch via the user-space CLI installer, standalone PKGBUILDs, or converted Debian packages.</p>
 
       <div class="doc-card">
-        <h3 class="card-subtitle">⚡ Option 1: Universal CLI ('agy') Installer (User-Space, No Root)</h3>
-        <p class="section-desc">Install Google's official Antigravity CLI terminal agent directly into <code>~/.local/bin/agy</code>. Preserves Google's background auto-updating every 15 minutes without requiring root or modifying pacman databases:</p>
-        <div class="code-block">
-          <code>curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --cli-only</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <h3 class="card-subtitle">Option 1: Universal CLI ('agy') Installer (User-Space, No Root)</h3>
+        <p class="section-desc">Install Google's official Antigravity CLI terminal agent directly into <code>~/.local/bin/agy</code>. Preserves Google's background auto-updating every 15 minutes without root or pacman changes:</p>
+        <CopyCodeBlock code="curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --cli-only" />
       </div>
 
       <div class="doc-card">
-        <h3 class="card-subtitle">📦 Option 2: Native Arch PKGBUILD (makepkg)</h3>
-        <p class="section-desc">Build and install native Arch packages with <code>makepkg -si</code> using the definitions maintained in our repository's <code>pkgbuild/</code> directory:</p>
-        <div class="code-block">
-          <code>git clone https://github.com/x3m-industries/antigravity-packages.git &amp;&amp; cd antigravity-packages/pkgbuild/antigravity-ide-bin &amp;&amp; makepkg -si</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <h3 class="card-subtitle">Option 2: Native Arch PKGBUILD (makepkg)</h3>
+        <p class="section-desc">Build and install native Arch packages with <code>makepkg -si</code> using the definitions in our repository's <code>pkgbuild/</code> directory:</p>
+        <CopyCodeBlock code="git clone https://github.com/x3m-industries/antigravity-packages.git && cd antigravity-packages/pkgbuild/antigravity-ide-bin && makepkg -si" />
       </div>
 
       <div class="doc-card">
-        <h3 class="card-subtitle">🔄 Option 3: Convert DEB to Pacman Package via debtap</h3>
-        <p class="section-desc">Directly convert our signed Debian package into an Arch <code>.pkg.tar.zst</code> pacman archive:</p>
-        <div class="code-block">
-          <code>{`curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_${currentVersions.ideSemver}-${currentVersions.ideBuild}_amd64.deb && debtap -u && debtap antigravity-ide_*.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst`}</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <h3 class="card-subtitle">Option 3: Convert DEB to Pacman Package via debtap</h3>
+        <p class="section-desc">Convert the signed Debian package into an Arch <code>.pkg.tar.zst</code> archive:</p>
+        <CopyCodeBlock code={`curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_${currentVersions.ideSemver}-${currentVersions.ideBuild}_amd64.deb && debtap -u && debtap antigravity-ide_*.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst`} />
       </div>
     </section>
 
     <!-- Section 6: Security & GPG Key Verification -->
     <section class="doc-section" id="security">
-      <h2 class="section-heading"><span>🔐</span> Security, Trust &amp; Cryptography</h2>
-      <p class="section-desc">All packages, repository indices, and release archives are cryptographically signed. We do not recompile or inject code; upstream binaries are pulled directly from Google CDNs.</p>
+      <h2 class="section-heading">Security, Trust &amp; Cryptography</h2>
+      <p class="section-desc">All packages, repository indices, and release archives are cryptographically signed. We do not recompile or alter upstream Google binaries.</p>
 
       <div class="doc-card">
         <h3 class="card-subtitle">Maintainer GPG Identity</h3>
-        <ul style="margin: 8px 0 16px 20px; color: var(--text-muted); line-height: 1.8;">
+        <ul class="doc-list">
           <li><strong>Key Identity:</strong> <code>{siteConfig.gpg.maintainer}</code></li>
           <li><strong>Key ID:</strong> <code>{siteConfig.gpg.keyId}</code></li>
           <li><strong>Fingerprint:</strong> <code>{siteConfig.gpg.fingerprint}</code></li>
-          <li><strong>ASCII Armored Key:</strong> <a href="RPM-GPG-KEY-antigravity" target="_blank" style="color:var(--accent);">/RPM-GPG-KEY-antigravity</a></li>
-          <li><strong>Binary Keyring:</strong> <a href="antigravity.gpg" target="_blank" style="color:var(--accent);">/antigravity.gpg</a></li>
+          <li><strong>ASCII Armored Key:</strong> <a href="RPM-GPG-KEY-antigravity" target="_blank">/RPM-GPG-KEY-antigravity</a></li>
+          <li><strong>Binary Keyring:</strong> <a href="antigravity.gpg" target="_blank">/antigravity.gpg</a></li>
         </ul>
-        <p class="section-desc">To verify an installed RPM package signature on Fedora / RHEL:</p>
-        <div class="code-block">
-          <code>rpm -qpi /path/to/antigravity*.rpm | grep -E "Signature|Signer"</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <p class="section-desc">To verify an RPM package signature on Fedora / RHEL:</p>
+        <CopyCodeBlock code='rpm -qpi /path/to/antigravity*.rpm | grep -E "Signature|Signer"' />
       </div>
     </section>
 
     <!-- Section 7: Troubleshooting & Common Fixes -->
     <section class="doc-section" id="troubleshooting">
-      <h2 class="section-heading"><span>🛠️</span> Troubleshooting &amp; High-Impact Fixes</h2>
-      <p class="section-desc">Diagnose and resolve common Linux runtime issues, sandboxing permission errors, and browser authentication redirects.</p>
+      <h2 class="section-heading">Troubleshooting &amp; Common Fixes</h2>
+      <p class="section-desc">Diagnose and resolve Linux sandboxing permissions and browser OAuth redirects.</p>
 
       <div class="doc-card">
-        <h3 class="card-subtitle">Ubuntu 24.04+ SUID Sandbox Error (The SUID sandbox helper binary was found...)</h3>
-        <p class="section-desc">Starting with Ubuntu 24.04 (Noble Numbat), the Linux kernel blocks unprivileged user namespaces via AppArmor. Raw tarballs extracted into <code>/opt</code> crash with <code>The SUID sandbox helper binary was found, but is not configured properly</code>. Our native <code>.deb</code> and <code>.rpm</code> packages automatically set hardened SUID permissions (<code>04755 root:root</code>) during package installation. If fixing an existing manual extraction:</p>
-        <div class="code-block">
-          <code>sudo chown root:root /usr/share/antigravity-ide/chrome-sandbox &amp;&amp; sudo chmod 4755 /usr/share/antigravity-ide/chrome-sandbox</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <h3 class="card-subtitle">Ubuntu 24.04+ SUID Sandbox Error</h3>
+        <p class="section-desc">Starting with Ubuntu 24.04 (Noble Numbat), AppArmor blocks unprivileged user namespaces. Raw tarballs extracted into <code>/opt</code> crash with <code>The SUID sandbox helper binary was found, but is not configured properly</code>. Native <code>.deb</code> and <code>.rpm</code> packages set hardened <code>04755 root:root</code> permissions during install. To fix an existing install manually:</p>
+        <CopyCodeBlock code="sudo chown root:root /usr/share/antigravity-ide/chrome-sandbox && sudo chmod 4755 /usr/share/antigravity-ide/chrome-sandbox" />
       </div>
 
       <div class="doc-card">
-        <h3 class="card-subtitle">Google OAuth Browser Redirects Failing (antigravity-ide:// and antigravity://)</h3>
-        <p class="section-desc">When logging into your Google account, your browser redirects to an <code>antigravity-ide://</code> URI callback. If this handler is unregistered, login fails silently. Our packages register these automatically. To verify or manually register with FreeDesktop:</p>
-        <div class="code-block">
-          <code>xdg-mime default antigravity-ide-url-handler.desktop x-scheme-handler/antigravity-ide &amp;&amp; xdg-mime default antigravity.desktop x-scheme-handler/antigravity</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <h3 class="card-subtitle">Google OAuth Browser Redirects (antigravity-ide:// and antigravity://)</h3>
+        <p class="section-desc">Google sign-in redirects back to the app using custom URI schemes (<code>antigravity-ide://</code> and <code>antigravity://</code>). Our packages register these handlers automatically. To verify or re-register manually:</p>
+        <CopyCodeBlock code="xdg-mime default antigravity-ide-url-handler.desktop x-scheme-handler/antigravity-ide && xdg-mime default antigravity.desktop x-scheme-handler/antigravity" />
       </div>
 
       <div class="doc-card">
         <h3 class="card-subtitle">Updating Applications to the Latest Release</h3>
-        <p class="section-desc">To upgrade your installed Antigravity packages via your system package manager:</p>
-        <div class="code-block">
-          <code># Fedora / RHEL / Rocky (DNF):&#10;sudo dnf update antigravity-ide antigravity&#10;&#10;# Ubuntu / Debian (APT):&#10;sudo apt update &amp;&amp; sudo apt install --only-upgrade antigravity-ide antigravity&#10;&#10;# openSUSE (Zypper):&#10;sudo zypper update antigravity-ide antigravity</code>
-          <button class="copy-btn" onclick="copyCode(this)" aria-label="Copy to clipboard" title="Copy to clipboard">
-            <svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <svg class="check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          </button>
-        </div>
+        <p class="section-desc">Upgrade installed Antigravity packages via your system package manager:</p>
+        <CopyCodeBlock code={`# Fedora / RHEL / Rocky (DNF):\nsudo dnf update antigravity-ide antigravity\n\n# Ubuntu / Debian (APT):\nsudo apt update && sudo apt install --only-upgrade antigravity-ide antigravity\n\n# openSUSE (Zypper):\nsudo zypper update antigravity-ide antigravity`} />
       </div>
     </section>
 
     <!-- Section 8: Complete FAQ Archive -->
     <section class="doc-section" id="faq">
-      <h2 class="section-heading"><span>❓</span> Complete FAQ Archive</h2>
-      <p class="section-desc">Frequently asked questions regarding architecture, packaging, sandboxing, and updates.</p>
+      <h2 class="section-heading">Complete FAQ Archive</h2>
+      <p class="section-desc">Answers regarding packaging, sandboxing, integrations, and updates.</p>
 
-      {siteConfig.docsFaqs.map((faq, index) => (
-        <details class="faq-item" open={index === 0}>
-          <summary>{faq.q}</summary>
-          <div class="faq-answer" set:html={faq.a} />
-        </details>
-      ))}
+      <div class="faq-list">
+        {siteConfig.docsFaqs.map((faq, index) => (
+          <details class="faq-item" open={index === 0}>
+            <summary>{faq.q}</summary>
+            <div class="faq-answer" set:html={faq.a} />
+          </details>
+        ))}
+      </div>
     </section>
   </main>
 </BaseLayout>

@@ -22,36 +22,77 @@ const badge = pageBadges[currentPage];
 <nav class="site-nav" aria-label="Main Navigation">
   <div class="nav-inner">
     <a href={siteConfig.baseUrl} class="nav-brand" aria-label="Antigravity Linux Home">
-      <img src="assets/logo.png" alt="Antigravity Logo" width="28" height="28" />
+      <img src="assets/logo.png" alt="Antigravity Logo" width="26" height="26" />
       <span>Antigravity Linux</span>
       {badge && <span class="nav-brand-badge">{badge}</span>}
     </a>
-    <div class="nav-links">
-      {isHome ? (
-        <>
-          <a href="#quickstart" class="nav-link">Quickstart</a>
-          <a href="arch.html" class="nav-link">Arch</a>
-          <a href="ubuntu.html" class="nav-link">Ubuntu</a>
-          <a href="fedora.html" class="nav-link">Fedora</a>
-          <a href="opensuse.html" class="nav-link">openSUSE</a>
-          <a href="uninstall.html" class="nav-link">Uninstall</a>
-          <a href="docs.html" class="nav-link" style="color:var(--accent); font-weight:600;">Docs &amp; CLI ↗</a>
-        </>
-      ) : (
-        <>
-          <a href={siteConfig.baseUrl} class="nav-link">← Quickstart</a>
-          <a href="arch.html" class="nav-link" style={currentPage === 'arch' ? 'color:var(--accent); font-weight:600;' : undefined}>Arch</a>
-          <a href="ubuntu.html" class="nav-link" style={currentPage === 'ubuntu' ? 'color:var(--accent); font-weight:600;' : undefined}>Ubuntu</a>
-          <a href="fedora.html" class="nav-link" style={currentPage === 'fedora' ? 'color:var(--accent); font-weight:600;' : undefined}>Fedora</a>
-          <a href="opensuse.html" class="nav-link" style={currentPage === 'opensuse' ? 'color:var(--accent); font-weight:600;' : undefined}>openSUSE</a>
-          <a href="uninstall.html" class="nav-link" style={currentPage === 'uninstall' ? 'color:var(--accent); font-weight:600;' : undefined}>Uninstall</a>
-          <a href="docs.html" class="nav-link" style={currentPage === 'docs' ? 'color:var(--accent); font-weight:600;' : undefined}>Full Docs</a>
-        </>
-      )}
-      <a href={siteConfig.repo.githubUrl} target="_blank" rel="noopener noreferrer" class="nav-btn" aria-label="GitHub Repository">
-        <span>GitHub</span>
-        <span>★</span>
-      </a>
+    <div class="nav-right">
+      <div class="nav-links">
+        {isHome ? (
+          <>
+            <a href="#quickstart" class="nav-link">Quickstart</a>
+            <a href="arch.html" class="nav-link">Arch</a>
+            <a href="ubuntu.html" class="nav-link">Ubuntu</a>
+            <a href="fedora.html" class="nav-link">Fedora</a>
+            <a href="opensuse.html" class="nav-link">openSUSE</a>
+            <a href="uninstall.html" class="nav-link">Uninstall</a>
+            <a href="docs.html" class="nav-link active">Docs &amp; CLI ↗</a>
+          </>
+        ) : (
+          <>
+            <a href={siteConfig.baseUrl} class="nav-link">← Quickstart</a>
+            <a href="arch.html" class={`nav-link${currentPage === 'arch' ? ' active' : ''}`}>Arch</a>
+            <a href="ubuntu.html" class={`nav-link${currentPage === 'ubuntu' ? ' active' : ''}`}>Ubuntu</a>
+            <a href="fedora.html" class={`nav-link${currentPage === 'fedora' ? ' active' : ''}`}>Fedora</a>
+            <a href="opensuse.html" class={`nav-link${currentPage === 'opensuse' ? ' active' : ''}`}>openSUSE</a>
+            <a href="uninstall.html" class={`nav-link${currentPage === 'uninstall' ? ' active' : ''}`}>Uninstall</a>
+            <a href="docs.html" class={`nav-link${currentPage === 'docs' ? ' active' : ''}`}>Full Docs</a>
+          </>
+        )}
+      </div>
+      <div class="nav-actions">
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="theme-toggle"
+          onclick="toggleTheme()"
+          aria-pressed="false"
+          aria-label="Switch to light mode"
+          title="Switch to light mode"
+        >
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+        <a href={siteConfig.repo.githubUrl} target="_blank" rel="noopener noreferrer" class="nav-btn" aria-label="GitHub Repository">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
     </div>
+  </div>
+  <div class="mobile-nav-strip" aria-label="Mobile Navigation">
+    {!isHome && (
+      <a href={siteConfig.baseUrl} class="mobile-nav-pill">← Quickstart</a>
+    )}
+    <a href="arch.html" class={`mobile-nav-pill${currentPage === 'arch' ? ' active' : ''}`}>Arch</a>
+    <a href="ubuntu.html" class={`mobile-nav-pill${currentPage === 'ubuntu' ? ' active' : ''}`}>Ubuntu</a>
+    <a href="fedora.html" class={`mobile-nav-pill${currentPage === 'fedora' ? ' active' : ''}`}>Fedora</a>
+    <a href="opensuse.html" class={`mobile-nav-pill${currentPage === 'opensuse' ? ' active' : ''}`}>openSUSE</a>
+    <a href="uninstall.html" class={`mobile-nav-pill${currentPage === 'uninstall' ? ' active' : ''}`}>Uninstall</a>
+    <a href="docs.html" class={`mobile-nav-pill${currentPage === 'docs' ? ' active' : ''}`}>Docs &amp; CLI</a>
   </div>
 </nav>

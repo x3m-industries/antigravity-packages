@@ -3,32 +3,55 @@ import { siteConfig } from '../data/siteConfig';
 ---
 
 <section class="bento-section" id="features" aria-labelledby="features-title">
-  <h2 class="section-title" id="features-title">Engineered for Linux Developers</h2>
-  <p class="section-desc">Google publishes standalone archives without Linux repositories. We bridge that gap with enterprise-grade packaging infrastructure.</p>
+  <p class="section-eyebrow">01 · Packaging</p>
+  <h2 class="section-title" id="features-title">Built for Linux Package Managers</h2>
+  <p class="section-desc">Google distributes standalone Linux tarballs without package repositories. We ship signed RPM and DEB repositories updated every day.</p>
 
   <div class="bento-grid">
     <div class="bento-card">
-      <span class="bento-icon" aria-hidden="true">📦</span>
-      <h3>Real Package Management</h3>
-      <p>Direct integration with <code>dnf</code>, <code>apt</code>, and <code>zypper</code>. No dumping files into <code>/opt</code>, no manual tarball extractions, and clean uninstalls.</p>
+      <div class="feature-icon-box" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+          <path d="m3.3 7 8.7 5 8.7-5"></path>
+          <path d="M12 22V12"></path>
+        </svg>
+      </div>
+      <h3>Native Package Management</h3>
+      <p>Direct integration with <code>dnf</code>, <code>apt</code>, and <code>zypper</code>. No dumping tarballs into <code>/opt</code>, broken updates, or orphaned files on removal.</p>
     </div>
 
     <div class="bento-card">
-      <span class="bento-icon" aria-hidden="true">⚡</span>
+      <div class="feature-icon-box" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+          <path d="M16 16h5v5"></path>
+        </svg>
+      </div>
       <h3>Daily Upstream Sync</h3>
-      <p>Automated daily CI/CD pipeline tracks Google's official release CDN at 02:30 UTC. Releases are tested in Fedora and Ubuntu containers before publishing.</p>
+      <p>CI checks Google's release endpoints daily at 02:30 UTC. Every package is container-tested on Fedora, Ubuntu, and openSUSE before publishing.</p>
     </div>
 
     <div class="bento-card">
-      <span class="bento-icon" aria-hidden="true">📂</span>
-      <h3>Multi-Desktop Right-Click</h3>
-      <p>Native context menus for GNOME Files (Nautilus), KDE (Dolphin), Linux Mint (Nemo), MATE (Caja), and COSMIC Desktop to instantly <strong>Open in Antigravity IDE</strong>.</p>
+      <div class="feature-icon-box" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
+        </svg>
+      </div>
+      <h3>Desktop &amp; File Manager Integration</h3>
+      <p>Ships context menus for GNOME Files (Nautilus), KDE Dolphin, Linux Mint Nemo, MATE Caja, and COSMIC to <strong>Open in Antigravity IDE</strong>, plus OAuth URI handlers.</p>
     </div>
 
     <div class="bento-card">
-      <span class="bento-icon" aria-hidden="true">🔐</span>
+      <div class="feature-icon-box" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+      </div>
       <h3>Cryptographically Signed</h3>
-      <p>All RPM repodata, APT releases, and binaries are signed with the official <code>{siteConfig.gpg.maintainer.split('<')[0].trim()}</code> GPG key (Fingerprint: <code>{siteConfig.gpg.fingerprint}</code>).</p>
+      <p>RPM packages, repodata, and APT releases are signed with the <code>{siteConfig.gpg.maintainer.split('<')[0].trim()}</code> GPG key (<code class="gpg-fp">{siteConfig.gpg.fingerprint}</code>).</p>
     </div>
   </div>
 </section>

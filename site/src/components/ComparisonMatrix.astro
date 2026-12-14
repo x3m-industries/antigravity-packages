@@ -3,53 +3,54 @@
 ---
 
 <section class="comparison-section" id="why-native" aria-labelledby="why-native-title">
-  <h2 class="section-title" id="why-native-title">Why Native Packages vs Tarball Scripts?</h2>
-  <p class="section-desc">Basic community scripts unpack raw tarballs into <code>/opt</code>. Here is how native repositories differ:</p>
+  <p class="section-eyebrow">02 · Comparison</p>
+  <h2 class="section-title" id="why-native-title">Native Packages vs. Raw Tarballs</h2>
+  <p class="section-desc">Community tarball scripts extract files into <code>/opt</code> outside your package manager. Native packages handle updates, sandboxing, and removal cleanly.</p>
 
   <div class="table-card">
     <table class="comp-table">
       <thead>
         <tr>
-          <th>Feature</th>
-          <th>Raw Tarball Extractors (in <code>/opt</code>)</th>
-          <th>Native Repositories (X3M Industries)</th>
+          <th>Capability</th>
+          <th>Raw Tarball Scripts (<code>/opt</code>)</th>
+          <th>Native Repositories (X3M)</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><strong>System Updates</strong></td>
-          <td><span class="cross-badge">✕</span> Manual custom scripts</td>
-          <td><span class="check-badge">✓</span> Included in <code>dnf update</code> &amp; <code>apt upgrade</code></td>
+          <td><span class="cross-badge" aria-hidden="true">×</span> Manual re-download scripts</td>
+          <td><span class="check-badge" aria-hidden="true">✓</span> Standard <code>dnf update</code> &amp; <code>apt upgrade</code></td>
         </tr>
         <tr>
-          <td><strong>GPG Security</strong></td>
-          <td><span class="cross-badge">✕</span> Unsigned files</td>
-          <td><span class="check-badge">✓</span> Cryptographically verified GPG signatures</td>
+          <td><strong>GPG Verification</strong></td>
+          <td><span class="cross-badge" aria-hidden="true">×</span> Unsigned archives</td>
+          <td><span class="check-badge" aria-hidden="true">✓</span> Signed RPM, repodata, and APT metadata</td>
         </tr>
         <tr>
           <td><strong>Package Database</strong></td>
-          <td><span class="cross-badge">✕</span> OS is unaware of files</td>
-          <td><span class="check-badge">✓</span> Registered in system package database</td>
+          <td><span class="cross-badge" aria-hidden="true">×</span> Untracked files on disk</td>
+          <td><span class="check-badge" aria-hidden="true">✓</span> Tracked by DNF, APT, and Zypper</td>
         </tr>
         <tr>
           <td><strong>Chromium Sandboxing</strong></td>
-          <td><span class="cross-badge">✕</span> Frequent SUID permissions errors</td>
-          <td><span class="check-badge">✓</span> Hardened <code>04755 root:root</code> sandbox permissions</td>
+          <td><span class="cross-badge" aria-hidden="true">×</span> SUID errors on Ubuntu 24.04+</td>
+          <td><span class="check-badge" aria-hidden="true">✓</span> Hardened <code>04755 root:root</code> on <code>chrome-sandbox</code></td>
         </tr>
         <tr>
           <td><strong>Desktop Integration</strong></td>
-          <td><span class="cross-badge">✕</span> None or GNOME-only script</td>
-          <td><span class="check-badge">✓</span> Native right-click on GNOME, KDE, Mint, MATE &amp; COSMIC</td>
+          <td><span class="cross-badge" aria-hidden="true">×</span> None or single-DE workaround</td>
+          <td><span class="check-badge" aria-hidden="true">✓</span> GNOME, KDE, Mint, MATE, COSMIC &amp; OAuth URIs</td>
         </tr>
         <tr>
-          <td><strong>Terminal Ergonomics</strong></td>
-          <td><span class="cross-badge">✕</span> Manual paths, zero completion</td>
-          <td><span class="check-badge">✓</span> Fast shortcuts (<code>agy-ide</code>, <code>agy-app</code>) &amp; Bash/Zsh tab completion</td>
+          <td><strong>Shell Ergonomics</strong></td>
+          <td><span class="cross-badge" aria-hidden="true">×</span> Manual paths, no completions</td>
+          <td><span class="check-badge" aria-hidden="true">✓</span> Short commands (<code>agy-ide</code>, <code>agy-app</code>) &amp; Bash/Zsh completions</td>
         </tr>
         <tr>
-          <td><strong>Clean Uninstallation</strong></td>
-          <td><span class="cross-badge">✕</span> Leaves orphaned files &amp; icons in <code>/opt</code></td>
-          <td><span class="check-badge">✓</span> Atomic removal via <code>dnf</code>, <code>apt</code>, or <code>--uninstall</code></td>
+          <td><strong>Clean Removal</strong></td>
+          <td><span class="cross-badge" aria-hidden="true">×</span> Leftover files &amp; desktop entries</td>
+          <td><span class="check-badge" aria-hidden="true">✓</span> Complete removal via <code>dnf</code>, <code>apt</code>, or <code>--uninstall</code></td>
         </tr>
       </tbody>
     </table>

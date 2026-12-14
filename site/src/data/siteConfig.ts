@@ -26,10 +26,10 @@ export interface ReleaseVersions {
 
 export function parseReleaseTag(tag?: string): ReleaseVersions {
   const defaultVersions: ReleaseVersions = {
-    ideSemver: "2.9.0",
-    ideBuild: "4671306730438656.1",
-    hubSemver: "2.35.1",
-    hubBuild: "4615540875067392.1",
+    ideSemver: "2.10.0",
+    ideBuild: "5643617398816768",
+    hubSemver: "2.39.0",
+    hubBuild: "6460267027103744",
   };
 
   if (!tag || tag === "latest" || tag === "vlatest") {
@@ -98,9 +98,9 @@ export const siteConfig = {
   commands: {
     universal: {
       id: "universal",
-      label: "⚡ Universal 1-Liner (Recommended)",
+      label: "Universal Installer",
       cmd: "curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash",
-      desc: "One command auto-detects Fedora, Ubuntu, Debian, openSUSE, RHEL & Arch with native packages.",
+      desc: "Auto-detects Fedora, Ubuntu, Debian, openSUSE, RHEL & Arch with native packages.",
     },
     cli: {
       id: "cli",

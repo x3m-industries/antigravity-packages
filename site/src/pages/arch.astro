@@ -64,6 +64,7 @@ const howTo: HowToSchema = {
     <div class="doc-breadcrumb">
       <a href={siteConfig.baseUrl}>Home</a>
       <span>/</span>
+      <span class="distro-dot dot-arch" aria-hidden="true"></span>
       <span>Arch Linux Guide</span>
     </div>
     <h1 class="doc-title">Install Google Antigravity &amp; CLI (<code>agy</code>) on Arch Linux</h1>
@@ -71,27 +72,27 @@ const howTo: HowToSchema = {
   </header>
 
   <nav class="toc-bar" aria-label="Arch Linux sections">
-    <a href="#arch-cli" class="toc-link">⚡ 1. Antigravity CLI (agy)</a>
-    <a href="#arch-pkgbuild" class="toc-link">📦 2. pacman / PKGBUILD</a>
-    <a href="#arch-debtap" class="toc-link">🔄 3. debtap Conversion</a>
-    <a href="#arch-update-remove" class="toc-link">🗑️ Update &amp; Uninstall</a>
-    <a href="#faq" class="toc-link">❓ Arch FAQ</a>
+    <a href="#arch-cli" class="toc-link">1. Antigravity CLI (agy)</a>
+    <a href="#arch-pkgbuild" class="toc-link">2. pacman / PKGBUILD</a>
+    <a href="#arch-debtap" class="toc-link">3. debtap Conversion</a>
+    <a href="#arch-update-remove" class="toc-link">Update &amp; Uninstall</a>
+    <a href="#faq" class="toc-link">Arch FAQ</a>
   </nav>
 
   <main id="main-content">
     <section class="doc-section" id="arch-cli">
-      <h2 class="section-heading"><span>⚡</span> Option 1: Install Antigravity CLI (<code>agy</code>) on Arch Linux (No Root)</h2>
+      <h2 class="section-heading">Option 1: Install Antigravity CLI (<code>agy</code>) on Arch Linux (No Root)</h2>
       <p class="section-desc">Installs Google’s official terminal coding agent into <code>~/.local/bin/agy</code> with built-in background auto-updates every 15 minutes. Works on Arch, CachyOS, Manjaro, and EndeavourOS with zero <code>sudo</code> or <code>pacman</code> conflicts:</p>
       <div class="doc-card">
         <h3 class="card-subtitle">1-Command CLI Install</h3>
         <CopyCodeBlock code="curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --cli-only" />
         <p class="section-desc" style="margin-top: 14px;">Verify and launch from any project folder:</p>
-        <CopyCodeBlock code="export PATH=&quot;$HOME/.local/bin:$PATH&quot; && agy --version && agy" />
+        <CopyCodeBlock code='export PATH="$HOME/.local/bin:$PATH" && agy --version && agy' />
       </div>
     </section>
 
     <section class="doc-section" id="arch-pkgbuild">
-      <h2 class="section-heading"><span>📦</span> Option 2: Native Arch Packages via <code>makepkg</code> &amp; <code>pacman</code> (Recommended for Desktop GUI)</h2>
+      <h2 class="section-heading">Option 2: Native Arch Packages via <code>makepkg</code> &amp; <code>pacman</code> (Recommended for Desktop GUI)</h2>
       <p class="section-desc">We maintain standalone Arch <code>PKGBUILD</code> definitions in <a href="https://github.com/x3m-industries/antigravity-packages/tree/main/pkgbuild" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">pkgbuild/</a> for both <strong>Antigravity IDE</strong> (<code>antigravity-ide-bin</code>) and <strong>Antigravity App 2.0</strong> (<code>antigravity-bin</code>). <code>makepkg -si</code> installs cleanly into <code>pacman</code> with 512×512 icons, OAuth URL handlers, and hardened <code>4755</code> SUID <code>chrome-sandbox</code> permissions.</p>
 
       <div class="doc-card">
@@ -107,7 +108,7 @@ const howTo: HowToSchema = {
     </section>
 
     <section class="doc-section" id="arch-debtap">
-      <h2 class="section-heading"><span>🔄</span> Option 3: Convert Latest Signed <code>.deb</code> Package with <code>debtap</code></h2>
+      <h2 class="section-heading">Option 3: Convert Latest Signed <code>.deb</code> Package with <code>debtap</code></h2>
       <p class="section-desc">Prefer converting the latest GitHub Release binary directly into a <code>.pkg.tar.zst</code> package for <code>pacman -U</code>?</p>
       <div class="doc-card">
         <h3 class="card-subtitle">Convert &amp; Install Latest IDE (<code>v{currentVersions.ideSemver}</code>)</h3>
@@ -116,7 +117,7 @@ const howTo: HowToSchema = {
     </section>
 
     <section class="doc-section" id="arch-update-remove">
-      <h2 class="section-heading"><span>🗑️</span> Updating &amp; Uninstalling on Arch Linux</h2>
+      <h2 class="section-heading">Updating &amp; Uninstalling on Arch Linux</h2>
       <div class="doc-card">
         <h3 class="card-subtitle">Cleanly Remove Packages &amp; CLI</h3>
         <p class="section-desc">Remove all pacman-installed Antigravity packages and the user-space <code>agy</code> binary (leaving your projects untouched):</p>
@@ -126,13 +127,15 @@ const howTo: HowToSchema = {
     </section>
 
     <section class="doc-section" id="faq">
-      <h2 class="section-heading"><span>❓</span> Arch Linux FAQ</h2>
-      {faqs.map((faq, index) => (
-        <details class="faq-item" open={index === 0}>
-          <summary>{faq.q}</summary>
-          <div class="faq-answer" set:html={faq.a} />
-        </details>
-      ))}
+      <h2 class="section-heading">Arch Linux FAQ</h2>
+      <div class="faq-list">
+        {faqs.map((faq, index) => (
+          <details class="faq-item" open={index === 0}>
+            <summary>{faq.q}</summary>
+            <div class="faq-answer" set:html={faq.a} />
+          </details>
+        ))}
+      </div>
     </section>
   </main>
 </BaseLayout>
