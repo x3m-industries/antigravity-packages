@@ -1,6 +1,6 @@
 # Maintainer: Steven Ceuppens <packaging@x3m.industries>
 pkgname=antigravity-bin
-pkgver=2.40.0
+pkgver=2.41.1
 pkgrel=1
 pkgdesc="Google Antigravity App (Antigravity 2.0) - Official Agent Platform (Native Binary)"
 arch=('x86_64' 'aarch64')
@@ -16,12 +16,12 @@ conflicts=('antigravity')
 options=('!strip')
 
 # Sources point to cryptographically verified release binaries
-_reltag="v2.10.0-5643617398816768_hub-2.40.0-5902526466359296"
-_debver="2.40.0-5902526466359296"
+_reltag="v2.10.0-5643617398816768.1_hub-2.41.1-6030960702128128.1"
+_debver="2.41.1-6030960702128128.1"
 source_x86_64=("antigravity-${pkgver}-${pkgrel}-x86_64.deb::https://github.com/x3m-industries/antigravity-packages/releases/download/${_reltag}/antigravity_${_debver}_amd64.deb")
 source_aarch64=("antigravity-${pkgver}-${pkgrel}-aarch64.deb::https://github.com/x3m-industries/antigravity-packages/releases/download/${_reltag}/antigravity_${_debver}_arm64.deb")
-sha256sums_x86_64=('9266880118a7029f17d487806c22794ab38a9d09b8942bc669aaf29ed749cd30')
-sha256sums_aarch64=('3cce5a1e595611c6b683bc761f6ed72652baaff9f39a5ed511141b1e9c36beb0')
+sha256sums_x86_64=('69f4d381a3d20582c97191f06f2bec7d5293db9c4d3232cef05ac2bb2e4509e2')
+sha256sums_aarch64=('c04da9ee983d04da770b6ba5a76cb65710f949676c55734d540d8cfe1341970b')
 
 package() {
     # Extract debian data archive

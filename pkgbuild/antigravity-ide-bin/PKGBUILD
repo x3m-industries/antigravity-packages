@@ -1,7 +1,7 @@
 # Maintainer: Steven Ceuppens <packaging@x3m.industries>
 pkgname=antigravity-ide-bin
 pkgver=2.10.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Google Antigravity IDE - Official AI-First Desktop Code Editor (Native Binary)"
 arch=('x86_64' 'aarch64')
 url="https://antigravity.google"
@@ -16,12 +16,12 @@ conflicts=('antigravity-ide')
 options=('!strip')
 
 # Sources point to cryptographically verified release binaries
-_reltag="v2.10.0-5643617398816768_hub-2.40.0-5902526466359296"
-_debver="2.10.0-5643617398816768"
+_reltag="v2.10.0-5643617398816768.1_hub-2.41.1-6030960702128128.1"
+_debver="2.10.0-5643617398816768.1"
 source_x86_64=("antigravity-ide-${pkgver}-${pkgrel}-x86_64.deb::https://github.com/x3m-industries/antigravity-packages/releases/download/${_reltag}/antigravity-ide_${_debver}_amd64.deb")
 source_aarch64=("antigravity-ide-${pkgver}-${pkgrel}-aarch64.deb::https://github.com/x3m-industries/antigravity-packages/releases/download/${_reltag}/antigravity-ide_${_debver}_arm64.deb")
-sha256sums_x86_64=('3b3cca4b6692bcfb16a62f8e009fb0d21e8e8782097c33045780e3ba29aeb0d9')
-sha256sums_aarch64=('395052bcd494efbd16047ab05581d88e91dbb0ae267a46e083a6d27fef6d4a4f')
+sha256sums_x86_64=('0e8b14aeb0ddbb152554db5359ea249d2b0caf194858138d62833d25b9eb6432')
+sha256sums_aarch64=('01efd022b8ba79c23f459fc41f03edc54a23062a776fa64975a8fac94109826c')
 
 package() {
     # Extract debian data archive
