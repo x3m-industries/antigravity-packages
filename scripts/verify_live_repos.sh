@@ -40,10 +40,10 @@ if [ "${repomd_ok}" != "true" ]; then
 fi
 echo "  ✓ repodata uses universally compatible gzip compression (primary.xml.gz)"
 
-curl -fsSI "${RPM_BASE}/repodata/repomd.xml.asc" > /dev/null
-curl -fsSI "${RPM_BASE}/RPM-GPG-KEY-antigravity" > /dev/null
-curl -fsSI "${APT_BASE}/dists/stable/InRelease" > /dev/null
-curl -fsSI "${APT_BASE}/antigravity.gpg" > /dev/null
+curl -fsSI -H "Cache-Control: no-cache" "${RPM_BASE}/repodata/repomd.xml.asc" > /dev/null
+curl -fsSI -H "Cache-Control: no-cache" "${RPM_BASE}/RPM-GPG-KEY-antigravity" > /dev/null
+curl -fsSI -H "Cache-Control: no-cache" "${APT_BASE}/dists/stable/InRelease" > /dev/null
+curl -fsSI -H "Cache-Control: no-cache" "${APT_BASE}/antigravity.gpg" > /dev/null
 echo "  ✓ signed RPM and APT metadata & public keys reachable"
 
 ENGINE=""
@@ -121,7 +121,17 @@ APT_LIVE_SCRIPT='
     mkdir -p /etc/apt/keyrings
     curl -fsSL "'"${APT_BASE}"'/antigravity.gpg" -o /etc/apt/keyrings/antigravity.gpg
     curl -fsSL "'"${APT_BASE}"'/antigravity.sources" -o /etc/apt/sources.list.d/antigravity.sources
-    apt-get update
+    apt_repo_ok=false
+    for attempt in 1 2 3 4 5 6; do
+        if apt-get update -o Acquire::https::No-Cache=true -o Acquire::http::No-Cache=true; then
+            apt_repo_ok=true
+            break
+        fi
+        echo "APT metadata sync mismatch (attempt ${attempt}/6); retrying after CDN propagation..." >&2
+        rm -rf /var/lib/apt/lists/*
+        sleep 15
+    done
+    [ "$apt_repo_ok" = "true" ] || { echo "ERROR: apt-get update against live repo failed after 6 attempts" >&2; exit 1; }
     apt-cache show antigravity antigravity-ide > /dev/null
     mkdir -p /tmp/deb-dl && chmod 0777 /tmp/deb-dl && cd /tmp/deb-dl
     apt-get download antigravity
