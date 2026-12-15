@@ -22,11 +22,15 @@ jobs:
       - name: Install Validation Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y desktop-file-utils shellcheck
+          sudo apt-get install -y desktop-file-utils shellcheck appstream
 
       - name: Validate Desktop Entry Files
         run: |
           desktop-file-validate desktop/*.desktop
+
+      - name: Validate AppStream MetaInfo Files
+        run: |
+          appstreamcli validate --no-net desktop/metainfo/*.metainfo.xml
 
       - name: Run ShellCheck on Bash Scripts
         run: |

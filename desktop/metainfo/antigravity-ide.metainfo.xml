@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.google.antigravity-ide</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary=https://antigravity.google</project_license>
+  <name>Antigravity IDE</name>
+  <summary>Antigravity Code Editor &amp; IDE</summary>
+  <description>
+    <p>
+      Antigravity IDE is Google's official AI-first desktop code editor with
+      integrated agent workflows, visual diffing, terminal integration, and
+      workspace support.
+    </p>
+  </description>
+  <launchable type="desktop-id">antigravity-ide.desktop</launchable>
+  <developer id="com.google">
+    <name>Google</name>
+  </developer>
+  <url type="homepage">https://antigravity.google</url>
+  <url type="help">https://x3m-industries.github.io/antigravity-packages/docs.html</url>
+  <categories>
+    <category>Development</category>
+    <category>IDE</category>
+    <category>TextEditor</category>
+  </categories>
+  <content_rating type="oars-1.1" />
+</component>

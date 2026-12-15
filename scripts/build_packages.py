@@ -56,6 +56,100 @@ def download_file(url, output_path):
         shutil.copyfileobj(resp, out)
     print("Download complete.")
 
+ICON_SIZES = (48, 64, 128, 256, 512)
+
+
+def generate_icon_sizes(src_icon, out_dir, package_name, sizes=ICON_SIZES):
+    """Generate PNG icons at standard hicolor dimensions from src_icon."""
+    src_path = Path(src_icon)
+    if not src_path.exists():
+        return {}
+
+    out_base = Path(out_dir)
+    generated = {}
+
+    try:
+        from PIL import Image
+        resample = getattr(getattr(Image, "Resampling", Image), "LANCZOS", Image.BICUBIC)
+        with Image.open(src_path) as img:
+            rgba = img.convert("RGBA")
+            for size in sizes:
+                dest = out_base / f"{size}x{size}" / f"{package_name}.png"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                resized = rgba.resize((size, size), resample)
+                resized.save(dest, format="PNG")
+                generated[size] = dest
+        return generated
+    except ImportError:
+        pass
+    except Exception as exc:
+        print(f"Warning: Pillow icon resize failed ({exc}); trying ImageMagick.")
+
+    magick = shutil.which("magick") or shutil.which("convert")
+    if magick:
+        try:
+            for size in sizes:
+                dest = out_base / f"{size}x{size}" / f"{package_name}.png"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                subprocess.run(
+                    [magick, str(src_path), "-resize", f"{size}x{size}!", str(dest)],
+                    check=True,
+                )
+                generated[size] = dest
+            return generated
+        except Exception as exc:
+            print(f"Warning: ImageMagick icon resize failed ({exc}); falling back to 512x512 copy.")
+
+    print("Warning: neither Pillow nor ImageMagick is available; copying original icon as 512x512.")
+    fallback = out_base / "512x512" / f"{package_name}.png"
+    fallback.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(src_path, fallback)
+    return {512: fallback}
+
+
+def make_flags_launcher(binary_path, flags_conf_name):
+    """Return a bash launcher script reading user flags from ~/.config/<flags_conf_name>."""
+    return (
+        "#!/usr/bin/env bash\n"
+        "# Launcher wrapper reading optional user flags (comments '#' and blank lines ignored)\n"
+        f"# from ${{XDG_CONFIG_HOME:-$HOME/.config}}/{flags_conf_name}\n"
+        f'FLAGS_FILE="${{XDG_CONFIG_HOME:-$HOME/.config}}/{flags_conf_name}"\n'
+        "USER_FLAGS=()\n"
+        'if [ -r "$FLAGS_FILE" ]; then\n'
+        '    while IFS= read -r line || [ -n "$line" ]; do\n'
+        '        line="${line#"${line%%[![:space:]]*}"}"\n'
+        '        line="${line%"${line##*[![:space:]]}"}"\n'
+        '        [ -z "$line" ] && continue\n'
+        '        [[ "$line" == "#"* ]] && continue\n'
+        '        read -r -a parts <<< "$line"\n'
+        '        USER_FLAGS+=("${parts[@]}")\n'
+        '    done < "$FLAGS_FILE"\n'
+        "fi\n"
+        f'exec "{binary_path}" "${{USER_FLAGS[@]}}" "$@"\n'
+    )
+
+
+def make_bash_alias_completion(base_cmd, alias_cmd):
+    """Return a bash completion file that loads base_cmd's completion and binds alias_cmd."""
+    func_name = f"_{base_cmd}"
+    return (
+        f"# Load {base_cmd} completion and bind it to {alias_cmd}\n"
+        f"declare -F {func_name} >/dev/null || . /usr/share/bash-completion/completions/{base_cmd}\n"
+        f"complete -F {func_name} {alias_cmd}\n"
+    )
+
+
+def make_zsh_alias_completion(src_zsh_path, alias_cmd):
+    """Return a standalone zsh completion script with #compdef rewritten for alias_cmd."""
+    text = Path(src_zsh_path).read_text(encoding="utf-8")
+    lines = text.splitlines(keepends=True)
+    if lines and lines[0].startswith("#compdef "):
+        lines[0] = f"#compdef {alias_cmd}\n"
+    else:
+        lines.insert(0, f"#compdef {alias_cmd}\n")
+    return "".join(lines)
+
+
 def split_version(version_full):
     """Split 2.5.5-4923483625488384 into version and release."""
     if "-" in version_full:
@@ -100,25 +194,33 @@ def build_rpm(package_name, version, release, arch, app_source_dir, output_dir, 
         shutil.rmtree(work_dir)
     
     rpm_root = work_dir / "rpmbuild"
-    for sub in ["BUILD", "RPMS", "SOURCES", "SPECS", "SRPMS"]:
+    for sub in ["BUILD", "RPMS", "SOURCES", "SPECS", "SRPMS", "TMP"]:
         (rpm_root / sub).mkdir(parents=True, exist_ok=True)
 
     install_dest = f"/usr/share/{package_name}"
     bin_target = f"{install_dest}/bin/{package_name}" if package_name == "antigravity-ide" else f"{install_dest}/{package_name}"
 
+    gen_dir = work_dir / "generated"
+    gen_dir.mkdir(parents=True, exist_ok=True)
+
     icon_install = ""
     icon_files = ""
-    if os.path.exists(icon_file):
-        icon_install = f"""
-mkdir -p %{{buildroot}}/usr/share/icons/hicolor/512x512/apps
+    icon_map = generate_icon_sizes(icon_file, work_dir / "icons", package_name)
+    if icon_map:
+        for size, src_png in sorted(icon_map.items()):
+            icon_install += f"""
+mkdir -p %{{buildroot}}/usr/share/icons/hicolor/{size}x{size}/apps
+cp "{src_png}" %{{buildroot}}/usr/share/icons/hicolor/{size}x{size}/apps/{package_name}.png
+chmod 0644 %{{buildroot}}/usr/share/icons/hicolor/{size}x{size}/apps/{package_name}.png
+"""
+            icon_files += f"/usr/share/icons/hicolor/{size}x{size}/apps/{package_name}.png\n"
+        pix_src = icon_map.get(512) or next(iter(icon_map.values()))
+        icon_install += f"""
 mkdir -p %{{buildroot}}/usr/share/pixmaps
-cp "{icon_file}" %{{buildroot}}/usr/share/icons/hicolor/512x512/apps/{package_name}.png
-cp "{icon_file}" %{{buildroot}}/usr/share/pixmaps/{package_name}.png
+cp "{pix_src}" %{{buildroot}}/usr/share/pixmaps/{package_name}.png
+chmod 0644 %{{buildroot}}/usr/share/pixmaps/{package_name}.png
 """
-        icon_files = f"""
-/usr/share/icons/hicolor/512x512/apps/{package_name}.png
-/usr/share/pixmaps/{package_name}.png
-"""
+        icon_files += f"/usr/share/pixmaps/{package_name}.png\n"
 
     extra_install = ""
     extra_files = ""
@@ -128,16 +230,61 @@ cp "{icon_file}" %{{buildroot}}/usr/share/pixmaps/{package_name}.png
     dolphin_src = desktop_dir / "dolphin" / "open-in-antigravity-ide.desktop"
     nemo_src = desktop_dir / "nemo" / "open-in-antigravity-ide.nemo_action"
     url_handler_src = desktop_dir / "antigravity-ide-url-handler.desktop"
+    mime_src = desktop_dir / "mime" / "antigravity-ide-workspace.xml"
+    metainfo_src = desktop_dir / "metainfo" / f"{package_name}.metainfo.xml"
 
     short_bin = "agy-ide" if package_name == "antigravity-ide" else "agy-app"
     legacy_short_bin = "" if package_name == "antigravity-ide" else "agy-hub"
+
+    if metainfo_src.exists():
+        extra_install += f"""
+mkdir -p %{{buildroot}}/usr/share/metainfo
+cp "{metainfo_src}" %{{buildroot}}/usr/share/metainfo/{package_name}.metainfo.xml
+chmod 0644 %{{buildroot}}/usr/share/metainfo/{package_name}.metainfo.xml
+"""
+        extra_files += f"/usr/share/metainfo/{package_name}.metainfo.xml\n"
+
+    if package_name == "antigravity":
+        launcher_src = gen_dir / "antigravity-launcher"
+        launcher_src.write_text(
+            make_flags_launcher("/usr/share/antigravity/antigravity", "antigravity-flags.conf"),
+            encoding="utf-8",
+        )
+        bin_install = f"""mkdir -p "%{{buildroot}}/usr/bin"
+cp "{launcher_src}" "%{{buildroot}}/usr/bin/{package_name}"
+chmod 0755 "%{{buildroot}}/usr/bin/{package_name}"
+ln -sf "/usr/bin/{package_name}" "%{{buildroot}}/usr/bin/{short_bin}"
+ln -sf "/usr/bin/{package_name}" "%{{buildroot}}/usr/bin/{legacy_short_bin}"
+"""
+    else:
+        gui_launcher_src = gen_dir / "antigravity-ide-gui"
+        gui_launcher_src.write_text(
+            make_flags_launcher("/usr/share/antigravity-ide/antigravity-ide", "antigravity-ide-flags.conf"),
+            encoding="utf-8",
+        )
+        bin_install = f"""mkdir -p "%{{buildroot}}{install_dest}/bin"
+cp "{gui_launcher_src}" "%{{buildroot}}{install_dest}/bin/antigravity-ide-gui"
+chmod 0755 "%{{buildroot}}{install_dest}/bin/antigravity-ide-gui"
+mkdir -p "%{{buildroot}}/usr/bin"
+ln -sf "{bin_target}" "%{{buildroot}}/usr/bin/{package_name}"
+ln -sf "/usr/bin/{package_name}" "%{{buildroot}}/usr/bin/{short_bin}"
+"""
 
     if package_name == "antigravity-ide":
         if url_handler_src.exists():
             extra_install += f"""
 cp "{url_handler_src}" "%{{buildroot}}/usr/share/applications/antigravity-ide-url-handler.desktop"
+chmod 0644 "%{{buildroot}}/usr/share/applications/antigravity-ide-url-handler.desktop"
 """
             extra_files += "/usr/share/applications/antigravity-ide-url-handler.desktop\n"
+
+        if mime_src.exists():
+            extra_install += f"""
+mkdir -p %{{buildroot}}/usr/share/mime/packages
+cp "{mime_src}" %{{buildroot}}/usr/share/mime/packages/antigravity-ide-workspace.xml
+chmod 0644 %{{buildroot}}/usr/share/mime/packages/antigravity-ide-workspace.xml
+"""
+            extra_files += "/usr/share/mime/packages/antigravity-ide-workspace.xml\n"
 
         if nautilus_src.exists():
             extra_install += f"""
@@ -186,10 +333,17 @@ chmod 0644 %{{buildroot}}/usr/share/nemo/actions/open-in-antigravity-ide.nemo_ac
 
         bash_comp = Path(app_source_dir) / "resources" / "completions" / "bash" / "antigravity-ide"
         if bash_comp.exists():
+            bash_alias_src = gen_dir / "agy-ide.bash"
+            bash_alias_src.write_text(
+                make_bash_alias_completion("antigravity-ide", "agy-ide"),
+                encoding="utf-8",
+            )
             extra_install += f"""
 mkdir -p %{{buildroot}}/usr/share/bash-completion/completions
 cp "%{{buildroot}}{install_dest}/resources/completions/bash/antigravity-ide" "%{{buildroot}}/usr/share/bash-completion/completions/antigravity-ide"
-ln -sf antigravity-ide "%{{buildroot}}/usr/share/bash-completion/completions/agy-ide"
+chmod 0644 "%{{buildroot}}/usr/share/bash-completion/completions/antigravity-ide"
+cp "{bash_alias_src}" "%{{buildroot}}/usr/share/bash-completion/completions/agy-ide"
+chmod 0644 "%{{buildroot}}/usr/share/bash-completion/completions/agy-ide"
 """
             extra_files += """/usr/share/bash-completion/completions/antigravity-ide
 /usr/share/bash-completion/completions/agy-ide
@@ -197,19 +351,37 @@ ln -sf antigravity-ide "%{{buildroot}}/usr/share/bash-completion/completions/agy
 
         zsh_comp = Path(app_source_dir) / "resources" / "completions" / "zsh" / "_antigravity-ide"
         if zsh_comp.exists():
+            zsh_alias_src = gen_dir / "_agy-ide"
+            zsh_alias_src.write_text(
+                make_zsh_alias_completion(zsh_comp, "agy-ide"),
+                encoding="utf-8",
+            )
             extra_install += f"""
 mkdir -p %{{buildroot}}/usr/share/zsh/site-functions
 cp "%{{buildroot}}{install_dest}/resources/completions/zsh/_antigravity-ide" "%{{buildroot}}/usr/share/zsh/site-functions/_antigravity-ide"
-ln -sf _antigravity-ide "%{{buildroot}}/usr/share/zsh/site-functions/_agy-ide"
+chmod 0644 "%{{buildroot}}/usr/share/zsh/site-functions/_antigravity-ide"
+cp "{zsh_alias_src}" "%{{buildroot}}/usr/share/zsh/site-functions/_agy-ide"
+chmod 0644 "%{{buildroot}}/usr/share/zsh/site-functions/_agy-ide"
 """
             extra_files += """/usr/share/zsh/site-functions/_antigravity-ide
 /usr/share/zsh/site-functions/_agy-ide
 """
 
+    rpm_recommends = (
+        "Recommends:     libsecret-1.so.0()(64bit)\n"
+        "Recommends:     ((nautilus-python or python3-nautilus) if nautilus)"
+        if package_name == "antigravity-ide"
+        else "Recommends:     libsecret-1.so.0()(64bit)\n"
+        "Recommends:     (libayatana-appindicator3.so.1()(64bit) or libappindicator3.so.1()(64bit))"
+    )
+    mime_update_rpm = "update-mime-database /usr/share/mime &> /dev/null || true\n" if package_name == "antigravity-ide" else ""
+
     spec_content = f"""
 %define _topdir {rpm_root}
 %define _rpmdir {output_dir}
 %define __strip /bin/true
+%define __brp_mangle_shebangs %{{nil}}
+%define __brp_python_bytecompile %{{nil}}
 %define _missing_doc_files_terminate_build 0
 %define _build_id_links none
 
@@ -223,7 +395,7 @@ AutoReqProv:    no
 
 # Soname-based dependencies resolve on both Fedora/RHEL and openSUSE (package names differ there)
 Requires:       libgtk-3.so.0()(64bit), libnotify.so.4()(64bit), libnss3.so()(64bit), libasound.so.2()(64bit), libXss.so.1()(64bit), libgbm.so.1()(64bit), libxkbfile.so.1()(64bit), xdg-utils
-Recommends:     libsecret-1.so.0()(64bit){"\nRecommends:     nautilus-python" if package_name == "antigravity-ide" else ""}
+{rpm_recommends}
 
 %description
 Google Antigravity packages distributed for Linux.
@@ -239,15 +411,13 @@ if [ -f "%{{buildroot}}{install_dest}/chrome-sandbox" ]; then
     chmod 4755 "%{{buildroot}}{install_dest}/chrome-sandbox"
 fi
 
-# Symlink to /usr/bin
-mkdir -p "%{{buildroot}}/usr/bin"
-ln -sf "{bin_target}" "%{{buildroot}}/usr/bin/{package_name}"
-ln -sf "/usr/bin/{package_name}" "%{{buildroot}}/usr/bin/{short_bin}"
-{f'ln -sf "/usr/bin/{package_name}" "%{{buildroot}}/usr/bin/{legacy_short_bin}"' if legacy_short_bin else ""}
+# Launchers & /usr/bin symlinks
+{bin_install}
 
 # Desktop entry
 mkdir -p "%{{buildroot}}/usr/share/applications"
 cp "{desktop_file}" "%{{buildroot}}/usr/share/applications/{package_name}.desktop"
+chmod 0644 "%{{buildroot}}/usr/share/applications/{package_name}.desktop"
 {icon_install}
 {extra_install}
 
@@ -266,11 +436,11 @@ if [ -f "{install_dest}/chrome-sandbox" ]; then
     chmod 4755 "{install_dest}/chrome-sandbox" 2>/dev/null || true
 fi
 update-desktop-database /usr/share/applications &> /dev/null || true
-gtk-update-icon-cache -f /usr/share/icons/hicolor &> /dev/null || true
+{mime_update_rpm}gtk-update-icon-cache -f /usr/share/icons/hicolor &> /dev/null || true
 
 %postun
 update-desktop-database /usr/share/applications &> /dev/null || true
-gtk-update-icon-cache -f /usr/share/icons/hicolor &> /dev/null || true
+{mime_update_rpm}gtk-update-icon-cache -f /usr/share/icons/hicolor &> /dev/null || true
 """
 
     spec_file = rpm_root / "SPECS" / f"{package_name}.spec"
@@ -282,7 +452,16 @@ gtk-update-icon-cache -f /usr/share/icons/hicolor &> /dev/null || true
         # signatures recognized by rpm 4.x (openSUSE, RHEL 9, Fedora <= 42) as well as rpm 6.x.
         # Ubuntu 26.04's rpm 6 defaults to %_rpmformat 6 (RPMSIGTAG_OPENPGP, tag 278).
         subprocess.run(
-            ["rpmbuild", "-bb", "--define", "_rpmformat 4", "--target", rpm_arch, str(spec_file)],
+            [
+                "rpmbuild",
+                "-bb",
+                "--define", f"_topdir {rpm_root}",
+                "--define", f"_rpmdir {output_dir}",
+                "--define", f"_tmppath {rpm_root / 'TMP'}",
+                "--define", "_rpmformat 4",
+                "--target", rpm_arch,
+                str(spec_file),
+            ],
             check=True,
         )
     finally:
@@ -312,13 +491,30 @@ def build_deb(package_name, version, release, arch, app_source_dir, output_dir, 
         except Exception:
             pass
 
-    # Bin symlinks
+    # Launchers & /usr/bin symlinks
     bin_dir = stage_dir / "usr" / "bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
-    target_link = f"/usr/share/{package_name}/bin/{package_name}" if package_name == "antigravity-ide" else f"/usr/share/{package_name}/{package_name}"
-    os.symlink(target_link, bin_dir / package_name)
     short_bin = "agy-ide" if package_name == "antigravity-ide" else "agy-app"
     legacy_short_bin = "" if package_name == "antigravity-ide" else "agy-hub"
+    if package_name == "antigravity":
+        launcher_path = bin_dir / package_name
+        launcher_path.write_text(
+            make_flags_launcher("/usr/share/antigravity/antigravity", "antigravity-flags.conf"),
+            encoding="utf-8",
+        )
+        os.chmod(launcher_path, 0o755)
+    else:
+        gui_bin_dir = install_dest / "bin"
+        gui_bin_dir.mkdir(parents=True, exist_ok=True)
+        gui_launcher = gui_bin_dir / "antigravity-ide-gui"
+        gui_launcher.write_text(
+            make_flags_launcher("/usr/share/antigravity-ide/antigravity-ide", "antigravity-ide-flags.conf"),
+            encoding="utf-8",
+        )
+        os.chmod(gui_launcher, 0o755)
+        target_link = f"/usr/share/{package_name}/bin/{package_name}"
+        os.symlink(target_link, bin_dir / package_name)
+
     os.symlink(f"/usr/bin/{package_name}", bin_dir / short_bin)
     if legacy_short_bin:
         os.symlink(f"/usr/bin/{package_name}", bin_dir / legacy_short_bin)
@@ -327,15 +523,21 @@ def build_deb(package_name, version, release, arch, app_source_dir, output_dir, 
     apps_dir = stage_dir / "usr" / "share" / "applications"
     apps_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy(desktop_file, apps_dir / f"{package_name}.desktop")
+    os.chmod(apps_dir / f"{package_name}.desktop", 0o644)
 
-    # Icon
-    if os.path.exists(icon_file):
-        icon_dir = stage_dir / "usr" / "share" / "icons" / "hicolor" / "512x512" / "apps"
+    # Multi-size icons
+    icon_map = generate_icon_sizes(icon_file, stage_dir.parent / "icons", package_name)
+    if icon_map:
+        for size, src_png in sorted(icon_map.items()):
+            icon_dir = stage_dir / "usr" / "share" / "icons" / "hicolor" / f"{size}x{size}" / "apps"
+            icon_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy(src_png, icon_dir / f"{package_name}.png")
+            os.chmod(icon_dir / f"{package_name}.png", 0o644)
         pix_dir = stage_dir / "usr" / "share" / "pixmaps"
-        icon_dir.mkdir(parents=True, exist_ok=True)
         pix_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy(icon_file, icon_dir / f"{package_name}.png")
-        shutil.copy(icon_file, pix_dir / f"{package_name}.png")
+        pix_src = icon_map.get(512) or next(iter(icon_map.values()))
+        shutil.copy(pix_src, pix_dir / f"{package_name}.png")
+        os.chmod(pix_dir / f"{package_name}.png", 0o644)
 
     repo_root = Path(__file__).resolve().parent.parent
     desktop_dir = repo_root / "desktop"
@@ -343,11 +545,34 @@ def build_deb(package_name, version, release, arch, app_source_dir, output_dir, 
     dolphin_src = desktop_dir / "dolphin" / "open-in-antigravity-ide.desktop"
     nemo_src = desktop_dir / "nemo" / "open-in-antigravity-ide.nemo_action"
     url_handler_src = desktop_dir / "antigravity-ide-url-handler.desktop"
+    mime_src = desktop_dir / "mime" / "antigravity-ide-workspace.xml"
+    metainfo_src = desktop_dir / "metainfo" / f"{package_name}.metainfo.xml"
+    apparmor_src = desktop_dir / "apparmor" / package_name
+
+    # AppStream MetaInfo
+    if metainfo_src.exists():
+        metainfo_dir = stage_dir / "usr" / "share" / "metainfo"
+        metainfo_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy(metainfo_src, metainfo_dir / f"{package_name}.metainfo.xml")
+        os.chmod(metainfo_dir / f"{package_name}.metainfo.xml", 0o644)
+
+    # Ubuntu 24.04+ AppArmor profile (installed into /etc/apparmor.d in postinst only when ABI 4.0 exists)
+    if apparmor_src.exists():
+        shutil.copy(apparmor_src, install_dest / "apparmor-profile")
+        os.chmod(install_dest / "apparmor-profile", 0o644)
 
     if package_name == "antigravity-ide":
         # URL handler desktop entry
         if url_handler_src.exists():
             shutil.copy(url_handler_src, apps_dir / "antigravity-ide-url-handler.desktop")
+            os.chmod(apps_dir / "antigravity-ide-url-handler.desktop", 0o644)
+
+        # Shared MIME-info for .antigravity-workspace / .code-workspace
+        if mime_src.exists():
+            mime_dir = stage_dir / "usr" / "share" / "mime" / "packages"
+            mime_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy(mime_src, mime_dir / "antigravity-ide-workspace.xml")
+            os.chmod(mime_dir / "antigravity-ide-workspace.xml", 0o644)
 
         # Nautilus & Caja
         if nautilus_src.exists():
@@ -385,14 +610,24 @@ def build_deb(package_name, version, release, arch, app_source_dir, output_dir, 
             bash_dir = stage_dir / "usr" / "share" / "bash-completion" / "completions"
             bash_dir.mkdir(parents=True, exist_ok=True)
             shutil.copy(bash_src, bash_dir / "antigravity-ide")
-            os.symlink("antigravity-ide", bash_dir / "agy-ide")
+            os.chmod(bash_dir / "antigravity-ide", 0o644)
+            (bash_dir / "agy-ide").write_text(
+                make_bash_alias_completion("antigravity-ide", "agy-ide"),
+                encoding="utf-8",
+            )
+            os.chmod(bash_dir / "agy-ide", 0o644)
 
         zsh_src = Path(app_source_dir) / "resources" / "completions" / "zsh" / "_antigravity-ide"
         if zsh_src.exists():
             zsh_dir = stage_dir / "usr" / "share" / "zsh" / "site-functions"
             zsh_dir.mkdir(parents=True, exist_ok=True)
             shutil.copy(zsh_src, zsh_dir / "_antigravity-ide")
-            os.symlink("_antigravity-ide", zsh_dir / "_agy-ide")
+            os.chmod(zsh_dir / "_antigravity-ide", 0o644)
+            (zsh_dir / "_agy-ide").write_text(
+                make_zsh_alias_completion(zsh_src, "agy-ide"),
+                encoding="utf-8",
+            )
+            os.chmod(zsh_dir / "_agy-ide", 0o644)
 
     # DEBIAN control
     debian_dir = stage_dir / "DEBIAN"
@@ -418,9 +653,10 @@ def build_deb(package_name, version, release, arch, app_source_dir, output_dir, 
     with open(debian_dir / "md5sums", "w") as f:
         f.write("\n".join(sorted(md5_lines, key=lambda l: l.split("  ", 1)[1])) + "\n")
 
-    recommends_deb = "libsecret-1-0"
     if package_name == "antigravity-ide":
-        recommends_deb += ", python3-nautilus"
+        dep_extra_deb = "Recommends: libsecret-1-0\nSuggests: python3-nautilus\n"
+    else:
+        dep_extra_deb = "Recommends: libsecret-1-0, libayatana-appindicator3-1 | libappindicator3-1\n"
     # libgtk-3-0 / libasound2 are provided by their t64 replacements on Ubuntu 24.04+ / Debian 13+
     control_content = f"""Package: {package_name}
 Version: {deb_version}
@@ -429,8 +665,7 @@ Priority: optional
 Architecture: {deb_arch}
 Installed-Size: {installed_size_kb}
 Depends: libgtk-3-0t64 | libgtk-3-0, libnotify4, libnss3, libxss1, libasound2t64 | libasound2, libgbm1, libxkbfile1, xdg-utils
-Recommends: {recommends_deb}
-Maintainer: X3M Antigravity Packagers <packaging@x3m.industries>
+{dep_extra_deb}Maintainer: X3M Antigravity Packagers <packaging@x3m.industries>
 Homepage: https://github.com/x3m-industries/antigravity-packages
 Description: Google Antigravity - {"Agentic IDE" if "ide" in package_name else "Antigravity App (Agent Platform)"}
  Google Antigravity packages for Debian and Ubuntu based distributions.
@@ -438,16 +673,31 @@ Description: Google Antigravity - {"Agentic IDE" if "ide" in package_name else "
     with open(debian_dir / "control", "w") as f:
         f.write(control_content)
 
+    mime_update_deb = (
+        "if command -v update-mime-database > /dev/null 2>&1; then\n"
+        "    update-mime-database /usr/share/mime >/dev/null 2>&1 || true\n"
+        "fi\n"
+        if package_name == "antigravity-ide"
+        else ""
+    )
+
     postinst_content = f"""#!/bin/sh
 set -e
 if [ -f "/usr/share/{package_name}/chrome-sandbox" ]; then
     chown root:root "/usr/share/{package_name}/chrome-sandbox" 2>/dev/null || true
     chmod 4755 "/usr/share/{package_name}/chrome-sandbox" 2>/dev/null || true
 fi
+if [ -f "/etc/apparmor.d/abi/4.0" ] && [ -d "/etc/apparmor.d" ] && [ -f "/usr/share/{package_name}/apparmor-profile" ]; then
+    cp "/usr/share/{package_name}/apparmor-profile" "/etc/apparmor.d/{package_name}"
+    chmod 0644 "/etc/apparmor.d/{package_name}"
+    if command -v apparmor_parser > /dev/null 2>&1 && command -v aa-enabled > /dev/null 2>&1 && aa-enabled --quiet 2>/dev/null; then
+        apparmor_parser -r -T -W "/etc/apparmor.d/{package_name}" 2>/dev/null || true
+    fi
+fi
 if command -v update-desktop-database > /dev/null 2>&1; then
     update-desktop-database /usr/share/applications || true
 fi
-if command -v gtk-update-icon-cache > /dev/null 2>&1; then
+{mime_update_deb}if command -v gtk-update-icon-cache > /dev/null 2>&1; then
     gtk-update-icon-cache -f /usr/share/icons/hicolor || true
 fi
 """
@@ -455,12 +705,20 @@ fi
         f.write(postinst_content)
     os.chmod(debian_dir / "postinst", 0o755)
 
-    postrm_content = """#!/bin/sh
+    postrm_content = f"""#!/bin/sh
 set -e
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    if [ -f "/etc/apparmor.d/{package_name}" ]; then
+        if command -v apparmor_parser > /dev/null 2>&1 && command -v aa-enabled > /dev/null 2>&1 && aa-enabled --quiet 2>/dev/null; then
+            apparmor_parser -R "/etc/apparmor.d/{package_name}" 2>/dev/null || true
+        fi
+        rm -f "/etc/apparmor.d/{package_name}"
+    fi
+fi
 if command -v update-desktop-database > /dev/null 2>&1; then
     update-desktop-database /usr/share/applications || true
 fi
-if command -v gtk-update-icon-cache > /dev/null 2>&1; then
+{mime_update_deb}if command -v gtk-update-icon-cache > /dev/null 2>&1; then
     gtk-update-icon-cache -f /usr/share/icons/hicolor || true
 fi
 """

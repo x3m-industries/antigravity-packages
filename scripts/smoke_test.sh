@@ -45,8 +45,9 @@ for pkg in "${PKG_DIR}"/*.rpm; do
             echo "ERROR: ${pkg} has RPMFORMAT=${rpm_fmt}, expected 4 (required for rpm 4.x compatibility)" >&2
             exit 1
         fi
-        if rpm -qlp "${pkg}" 2>/dev/null | grep -q "chrome-sandbox"; then
-            perms=$(rpm -qlvp "${pkg}" 2>/dev/null | grep "chrome-sandbox" | awk '{print $1}')
+        rpm_listing=$(rpm -qlvp "${pkg}" 2>/dev/null || true)
+        if grep -q "chrome-sandbox" <<< "${rpm_listing}"; then
+            perms=$(grep "chrome-sandbox" <<< "${rpm_listing}" | awk '{print $1}')
             if [[ "$perms" == *"-rwsr-xr-x"* ]]; then
                 echo "  ✓ chrome-sandbox packaged with SUID mode 4755 (-rwsr-xr-x)"
             else
@@ -109,7 +110,15 @@ verify_app() {
     echo "  ✓ $short is executable"
     test -e "/usr/share/applications/$desktop" || fail "/usr/share/applications/$desktop not installed"
     echo "  ✓ /usr/share/applications/$desktop installed"
+    test -e "/usr/share/metainfo/$name.metainfo.xml" || fail "/usr/share/metainfo/$name.metainfo.xml not installed"
+    echo "  ✓ /usr/share/metainfo/$name.metainfo.xml installed"
     test -s "/usr/share/icons/hicolor/512x512/apps/$name.png" || fail "/usr/share/icons/hicolor/512x512/apps/$name.png missing or empty"
+    for sz in 48x48 64x64 128x128 256x256 512x512; do
+        icon_p="/usr/share/icons/hicolor/$sz/apps/$name.png"
+        if [ -e "$icon_p" ]; then
+            test -s "$icon_p" || fail "$icon_p is empty"
+        fi
+    done
     test -s "/usr/share/pixmaps/$name.png" || fail "/usr/share/pixmaps/$name.png missing or empty"
     echo "  ✓ application icons installed ($name.png)"
 
@@ -142,8 +151,11 @@ verify_app() {
 
 verify_ide_integrations() {
     echo "Verifying IDE desktop integrations..."
+    test -x /usr/share/antigravity-ide/bin/antigravity-ide-gui || fail "/usr/share/antigravity-ide/bin/antigravity-ide-gui is missing or not executable"
+    echo "  ✓ /usr/share/antigravity-ide/bin/antigravity-ide-gui is executable"
     for f in \
         /usr/share/applications/antigravity-ide-url-handler.desktop \
+        /usr/share/mime/packages/antigravity-ide-workspace.xml \
         /usr/share/nautilus-python/extensions/open-in-antigravity-ide.py \
         /usr/share/caja-python/extensions/open-in-antigravity-ide.py \
         /usr/share/kio/servicemenus/open-in-antigravity-ide.desktop \
@@ -151,6 +163,10 @@ verify_ide_integrations() {
         test -e "$f" || fail "$f not installed"
         echo "  ✓ $f installed"
     done
+    grep -q "complete -F _antigravity-ide agy-ide" /usr/share/bash-completion/completions/agy-ide || fail "agy-ide bash completion missing binding"
+    echo "  ✓ agy-ide bash completion binds _antigravity-ide"
+    head -n 1 /usr/share/zsh/site-functions/_agy-ide | grep -q "^#compdef agy-ide$" || fail "_agy-ide zsh completion missing #compdef agy-ide"
+    echo "  ✓ _agy-ide zsh completion declares #compdef agy-ide"
 }
 
 verify_launch() {
@@ -203,6 +219,10 @@ if has_pkg "*${RPM_ARCH}.rpm"; then
         echo "Verifying package database..."
         [ "$EXPECT_HUB" = 1 ] && rpm -q antigravity
         [ "$EXPECT_IDE" = 1 ] && rpm -q antigravity-ide
+        if [ "$EXPECT_IDE" = 1 ] && rpm -q nautilus > /dev/null 2>&1; then
+            echo "ERROR: antigravity-ide unexpectedly pulled in nautilus!" >&2
+            exit 1
+        fi
 
         echo "Verifying installed file ownership..."
         bad_owner=$(rpm -qa --qf "[%{FILEUSERNAME}\n]" antigravity antigravity-ide 2>/dev/null | grep -v "^root$" | head -n 1 || true)
@@ -276,6 +296,12 @@ if has_pkg "*_${DEB_ARCH}.deb"; then
         echo "Verifying package database..."
         [ "$EXPECT_HUB" = 1 ] && dpkg -s antigravity > /dev/null
         [ "$EXPECT_IDE" = 1 ] && dpkg -s antigravity-ide > /dev/null
+        if [ "$EXPECT_IDE" = 1 ] && dpkg -s nautilus > /dev/null 2>&1; then
+            echo "ERROR: antigravity-ide unexpectedly pulled in nautilus!" >&2
+            exit 1
+        fi
+        [ "$EXPECT_HUB" = 1 ] && test -s /usr/share/antigravity/apparmor-profile
+        [ "$EXPECT_IDE" = 1 ] && test -s /usr/share/antigravity-ide/apparmor-profile
 
         echo "Verifying package file integrity (md5sums)..."
         if command -v dpkg > /dev/null && dpkg --verify antigravity antigravity-ide 2>/dev/null | grep -q .; then

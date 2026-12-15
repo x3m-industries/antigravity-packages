@@ -41,7 +41,7 @@ sudo pacman -S --needed debtap
 sudo debtap -u
 
 # 2. Download and convert latest release deb
-curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_2.5.5-4923483625488384.3_amd64.deb
+curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_2.10.0-5643617398816768_amd64.deb
 debtap antigravity-ide_*.deb
 
 # 3. Install the resulting package with pacman

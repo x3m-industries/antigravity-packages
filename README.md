@@ -249,10 +249,11 @@ antigravity                                   # Launch Antigravity App
 
 ### Included Desktop Features
 - **OAuth URI Handlers:** Registers `antigravity-ide://` (`antigravity-ide-url-handler.desktop` with `NoDisplay=true`) and `antigravity://` so browser login redirects return to the app.
-- **Workspace MIME Types:** Associates `.code-workspace` and `.antigravity-workspace` files.
-- **Hardened SUID Sandbox:** Sets `04755 root:root` on `chrome-sandbox` so Electron runs under Ubuntu 24.04+ AppArmor restrictions without `--no-sandbox`.
-- **High-Resolution Icons:** Installs 512×512 application icons in `hicolor` and `/usr/share/pixmaps`.
-- **Shell Completions:** Ships Bash (`/usr/share/bash-completion`) and Zsh (`/usr/share/zsh`) completions for `antigravity-ide` and `agy-ide`.
+- **Workspace MIME Types:** Associates `.code-workspace` and `.antigravity-workspace` files via Shared MIME-info XML (`/usr/share/mime/packages/antigravity-ide-workspace.xml`).
+- **Hardened Sandbox & AppArmor:** Sets `04755 root:root` on `chrome-sandbox` and ships Ubuntu 24.04+ AppArmor 4.0 `userns` profiles so Electron runs cleanly without `--no-sandbox`.
+- **Multi-Size Icons & AppStream MetaInfo:** Installs spec-compliant `48×48` through `512×512` icons in `hicolor` (plus `/usr/share/pixmaps`) and AppStream XML for GNOME Software / KDE Discover.
+- **Upgrade-Safe User Flags:** Place custom Electron/Wayland flags (e.g. `--enable-wayland-ime`) in `~/.config/antigravity-ide-flags.conf` or `~/.config/antigravity-flags.conf` to persist across updates.
+- **Shell Completions:** Ships Bash (`/usr/share/bash-completion`) and Zsh (`/usr/share/zsh`) completions for both `antigravity-ide` and `agy-ide`.
 
 ### File Manager Right-Click Menus
 The `antigravity-ide` package installs native context menu entries across desktop environments:
@@ -260,7 +261,7 @@ The `antigravity-ide` package installs native context menu entries across deskto
 - **KDE Plasma (Dolphin):** `/usr/share/kio/servicemenus/open-in-antigravity-ide.desktop`.
 - **Linux Mint / Cinnamon (Nemo):** `/usr/share/nemo/actions/open-in-antigravity-ide.nemo_action`.
 - **MATE (Caja):** `/usr/share/caja-python/extensions/open-in-antigravity-ide.py`.
-- **COSMIC Desktop:** Native `inode/directory` MIME registration for `cosmic-files` and `cosmic-launcher`.
+- **COSMIC Desktop:** Native workspace and text MIME registration (`text/plain`, `.code-workspace`, `.antigravity-workspace`) for `cosmic-files` and `cosmic-launcher`.
 - **Opt-out:** Pass `--no-desktop-integrations` (or `--no-nautilus`) to `install.sh` to remove file manager extensions (subsequent package upgrades restore package-owned files):
   ```bash
   curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | bash -s -- --no-desktop-integrations

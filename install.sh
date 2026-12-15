@@ -410,11 +410,30 @@ show_status() {
     if [ -f /usr/share/caja-python/extensions/open-in-antigravity-ide.py ]; then
         echo -e "  • ${GREEN}MATE (Caja):${RESET}           /usr/share/caja-python/extensions/open-in-antigravity-ide.py ${GREEN}[Active]${RESET}"
     fi
+    if [ -f /usr/share/mime/packages/antigravity-ide-workspace.xml ]; then
+        echo -e "  • ${GREEN}Workspace MIME XML:${RESET}   /usr/share/mime/packages/antigravity-ide-workspace.xml ${GREEN}[Active]${RESET}"
+    fi
+    if [ -f /usr/share/metainfo/antigravity-ide.metainfo.xml ]; then
+        echo -e "  • ${GREEN}IDE AppStream XML:${RESET}    /usr/share/metainfo/antigravity-ide.metainfo.xml ${GREEN}[Active]${RESET}"
+    fi
+    if [ -f /usr/share/metainfo/antigravity.metainfo.xml ]; then
+        echo -e "  • ${GREEN}App AppStream XML:${RESET}    /usr/share/metainfo/antigravity.metainfo.xml ${GREEN}[Active]${RESET}"
+    fi
+    if [ -f /etc/apparmor.d/antigravity-ide ] || [ -f /etc/apparmor.d/antigravity ]; then
+        echo -e "  • ${GREEN}AppArmor Profiles:${RESET}    /etc/apparmor.d/antigravity* ${GREEN}[Active]${RESET}"
+    fi
     if [ -n "${XDG_CURRENT_DESKTOP:-}" ] && echo "${XDG_CURRENT_DESKTOP}" | grep -qi "cosmic"; then
-        echo -e "  • ${GREEN}COSMIC Desktop:${RESET}       cosmic-files & cosmic-launcher MIME integration ${GREEN}[Active]${RESET}"
+        echo -e "  • ${GREEN}COSMIC Desktop:${RESET}       workspace & launcher MIME integration ${GREEN}[Active]${RESET}"
     fi
     if [ -f /usr/share/bash-completion/completions/antigravity-ide ]; then
         echo -e "  • ${GREEN}Shell Completions:${RESET}    Bash & Zsh ${GREEN}[Active]${RESET}"
+    fi
+    local cfg_dir="${XDG_CONFIG_HOME:-${TARGET_HOME}/.config}"
+    if [ -f "${cfg_dir}/antigravity-ide-flags.conf" ]; then
+        echo -e "  • ${GREEN}IDE User Flags:${RESET}       ${cfg_dir}/antigravity-ide-flags.conf ${GREEN}[Active]${RESET}"
+    fi
+    if [ -f "${cfg_dir}/antigravity-flags.conf" ]; then
+        echo -e "  • ${GREEN}App User Flags:${RESET}       ${cfg_dir}/antigravity-flags.conf ${GREEN}[Active]${RESET}"
     fi
     echo ""
 
@@ -462,8 +481,8 @@ print_downloads() {
     echo -e "  ${BOLD}Architecture Detected:${RESET} ${ARCH}\n"
 
     echo -e "  ${BOLD}1. Official Google Antigravity App (Agent Platform):${RESET}"
-    echo -e "     • x86_64:   ${CYAN}https://storage.googleapis.com/antigravity-public/antigravity-hub/2.31.0-6379060755038208/linux-x64/Antigravity.tar.gz${RESET}"
-    echo -e "     • aarch64:  ${CYAN}https://storage.googleapis.com/antigravity-public/antigravity-hub/2.31.0-6379060755038208/linux-arm/Antigravity.tar.gz${RESET}"
+    echo -e "     • x86_64:   ${CYAN}https://storage.googleapis.com/antigravity-public/antigravity-hub/2.40.0-5902526466359296/linux-x64/Antigravity.tar.gz${RESET}"
+    echo -e "     • aarch64:  ${CYAN}https://storage.googleapis.com/antigravity-public/antigravity-hub/2.40.0-5902526466359296/linux-arm/Antigravity.tar.gz${RESET}"
     echo ""
 
     echo -e "  ${BOLD}2. Official Google Antigravity IDE (AI Code Editor):${RESET}"
@@ -538,6 +557,9 @@ do_uninstall() {
     ${SUDO} rm -f /usr/share/kservices5/ServiceMenus/open-in-antigravity-ide.desktop
     ${SUDO} rm -f /usr/share/nemo/actions/open-in-antigravity-ide.nemo_action
     ${SUDO} rm -f /usr/share/applications/antigravity-ide-url-handler.desktop
+    ${SUDO} rm -f /usr/share/mime/packages/antigravity-ide-workspace.xml
+    ${SUDO} rm -f /usr/share/metainfo/antigravity.metainfo.xml /usr/share/metainfo/antigravity-ide.metainfo.xml
+    ${SUDO} rm -f /etc/apparmor.d/antigravity /etc/apparmor.d/antigravity-ide
     ${SUDO} rm -f /usr/bin/agy-ide
     ${SUDO} rm -f /usr/bin/agy-app
     ${SUDO} rm -f /usr/bin/agy-hub
@@ -569,9 +591,12 @@ do_uninstall() {
         fi
     done
 
-    # Refresh desktop & icon caches
+    # Refresh desktop, MIME & icon caches
     if command -v update-desktop-database > /dev/null 2>&1; then
         ${SUDO} update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+    fi
+    if command -v update-mime-database > /dev/null 2>&1; then
+        ${SUDO} update-mime-database /usr/share/mime >/dev/null 2>&1 || true
     fi
     if command -v gtk-update-icon-cache > /dev/null 2>&1; then
         ${SUDO} gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
@@ -923,7 +948,7 @@ if [ "${INSTALL_IDE}" = true ] || [ "${INSTALL_HUB}" = true ]; then
             info "Arch Linux / Pacman environment detected (${DISTRO_ID})."
             echo -e "  • ${BOLD}Antigravity CLI ('agy'):${RESET} Installing seamlessly into ${TARGET_HOME}/.local/bin/agy (no root needed)."
             echo -e "  • ${BOLD}Desktop GUI Packages:${RESET} Install via ${CYAN}makepkg -si${RESET} (PKGBUILD) or ${CYAN}debtap${RESET}:"
-            echo -e "    ${CYAN}debtap antigravity-ide_2.5.5-4923483625488384.3_amd64.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst${RESET}"
+            echo -e "    ${CYAN}debtap antigravity-ide_2.10.0-5643617398816768_amd64.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst${RESET}"
             echo -e "    ${CYAN}https://github.com/x3m-industries/antigravity-packages/tree/main/pkgbuild${RESET}\n"
             ;;
         *)
@@ -962,7 +987,7 @@ success "Installation completed successfully!"
 if [ "${IS_ARCH}" = true ]; then
     echo -e "\n${BOLD}Arch Linux Quick Start:${RESET}"
     [ "${INSTALL_CLI}" = true ] && echo -e "  • Launch Antigravity CLI:     ${CYAN}agy${RESET}"
-    echo -e "  • Desktop GUI with debtap:    ${CYAN}curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_2.5.5-4923483625488384.3_amd64.deb && debtap antigravity-ide_2.5.5-4923483625488384.3_amd64.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst${RESET}"
+    echo -e "  • Desktop GUI with debtap:    ${CYAN}curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_2.10.0-5643617398816768_amd64.deb && debtap antigravity-ide_2.10.0-5643617398816768_amd64.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst${RESET}"
     echo -e "  • AUR PKGBUILD templates:     ${CYAN}https://github.com/x3m-industries/antigravity-packages/tree/main/pkgbuild${RESET}"
 else
     echo -e "\n${BOLD}Quick Start (Commands & Shortcuts):${RESET}"

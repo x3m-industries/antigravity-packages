@@ -1,0 +1,10 @@
+# Allows unprivileged user namespaces for Chromium/Electron sandboxing on Ubuntu 24.04+
+abi <abi/4.0>,
+include <tunables/global>
+
+profile antigravity-ide /usr/share/antigravity-ide/antigravity-ide flags=(unconfined) {
+  userns,
+
+  # Site-specific additions and overrides. See local/README for details.
+  include if exists <local/antigravity-ide>
+}

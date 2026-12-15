@@ -9,11 +9,10 @@ Maintained by X3M Industries (https://github.com/x3m-industries/antigravity-pack
 
 import importlib
 import os
-import subprocess
 import sys
 from urllib.parse import unquote, urlparse
 import gi
-from gi.repository import GObject
+from gi.repository import GObject, Gio, GLib
 
 _TYPELIB_VERSIONS = {
     "Nautilus": ["4.1", "4.0", "3.0"],
@@ -55,6 +54,36 @@ class OpenInAntigravityIDE(GObject.GObject, FM.MenuProvider if FM else object):
             return None
         return unquote(parsed.path)
 
+    def _launch(self, paths):
+        """Launch Antigravity IDE via DesktopAppInfo for Wayland focus & clean reaping."""
+        ctx = None
+        gdk = sys.modules.get("gi.repository.Gdk")
+        if gdk is not None:
+            try:
+                display = gdk.Display.get_default()
+                if display is not None:
+                    ctx = display.get_app_launch_context()
+            except Exception:
+                ctx = None
+        if ctx is None:
+            ctx = Gio.AppLaunchContext.new()
+
+        app_info = Gio.DesktopAppInfo.new("antigravity-ide.desktop")
+        if app_info is not None:
+            try:
+                files = [Gio.File.new_for_path(p) for p in paths]
+                app_info.launch(files, ctx)
+                return
+            except GLib.Error:
+                pass
+
+        launcher = "/usr/share/antigravity-ide/bin/antigravity-ide-gui"
+        cmd = [launcher if os.path.exists(launcher) else "antigravity-ide", *paths]
+        try:
+            GLib.spawn_async(cmd, flags=GLib.SpawnFlags.SEARCH_PATH)
+        except GLib.Error:
+            pass
+
     def get_file_items(self, *args):
         if not FM:
             return []
@@ -74,7 +103,7 @@ class OpenInAntigravityIDE(GObject.GObject, FM.MenuProvider if FM else object):
             tip="Open selected items in Antigravity IDE",
             icon="antigravity-ide",
         )
-        item.connect("activate", lambda _menu_item, target_paths=paths: subprocess.Popen(["antigravity-ide"] + target_paths))
+        item.connect("activate", lambda _menu_item, target_paths=paths: self._launch(target_paths))
         return [item]
 
     def get_background_items(self, *args):
@@ -95,5 +124,5 @@ class OpenInAntigravityIDE(GObject.GObject, FM.MenuProvider if FM else object):
             tip="Open current folder in Antigravity IDE",
             icon="antigravity-ide",
         )
-        item.connect("activate", lambda _menu_item, target_path=path: subprocess.Popen(["antigravity-ide", target_path]))
+        item.connect("activate", lambda _menu_item, target_path=path: self._launch([target_path]))
         return [item]

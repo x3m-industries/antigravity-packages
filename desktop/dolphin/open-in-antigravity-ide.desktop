@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Service
-ServiceTypes=KonqPopupMenu/Plugin
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
 MimeType=all/allfiles;inode/directory;
 Actions=openInAntigravityIde;
 X-KDE-Priority=TopLevel
@@ -9,4 +9,4 @@ X-KDE-StartupNotify=true
 [Desktop Action openInAntigravityIde]
 Name=Open in Antigravity IDE
 Icon=antigravity-ide
-Exec=antigravity-ide %F
+Exec=/usr/share/antigravity-ide/bin/antigravity-ide-gui %F

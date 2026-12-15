@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.google.antigravity</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary=https://antigravity.google</project_license>
+  <name>Google Antigravity</name>
+  <summary>Google Antigravity App — Agent Platform</summary>
+  <description>
+    <p>
+      Google Antigravity App (Antigravity 2.0) is Google's desktop agent platform
+      for configuring, supervising, and orchestrating autonomous coding agents.
+    </p>
+  </description>
+  <launchable type="desktop-id">antigravity.desktop</launchable>
+  <developer id="com.google">
+    <name>Google</name>
+  </developer>
+  <url type="homepage">https://antigravity.google</url>
+  <url type="help">https://x3m-industries.github.io/antigravity-packages/docs.html</url>
+  <categories>
+    <category>Development</category>
+  </categories>
+  <content_rating type="oars-1.1" />
+</component>

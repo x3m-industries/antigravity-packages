@@ -8,7 +8,13 @@ from pathlib import Path
 repo_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(repo_root / "scripts"))
 
-from build_packages import split_version
+from build_packages import (
+    split_version,
+    generate_icon_sizes,
+    make_flags_launcher,
+    make_bash_alias_completion,
+    make_zsh_alias_completion,
+)
 from check_upstream import (
     compute_build_plan,
     validate_upstream,
@@ -118,22 +124,71 @@ class TestPackagingLogic(unittest.TestCase):
         ide_content = (desktop_dir / "antigravity-ide.desktop").read_text(encoding="utf-8")
         self.assertIn("application/x-code-workspace;", ide_content)
         self.assertIn("application/x-antigravity-workspace;", ide_content)
+        self.assertNotIn("inode/directory;", ide_content)
+        self.assertIn("StartupNotify=false", ide_content)
         self.assertIn("Keywords=", ide_content)
-        self.assertIn("Exec=/usr/bin/antigravity-ide %F", ide_content)
+        self.assertIn("Exec=/usr/share/antigravity-ide/bin/antigravity-ide-gui %F", ide_content)
+        self.assertIn("Exec=/usr/share/antigravity-ide/bin/antigravity-ide-gui --new-window %F", ide_content)
 
         url_content = (desktop_dir / "antigravity-ide-url-handler.desktop").read_text(encoding="utf-8")
         self.assertIn("NoDisplay=true", url_content)
         self.assertIn("x-scheme-handler/antigravity-ide;", url_content)
-        self.assertIn("--open-url %U", url_content)
+        self.assertIn("Exec=/usr/share/antigravity-ide/bin/antigravity-ide-gui --open-url %U", url_content)
 
         hub_content = (desktop_dir / "antigravity.desktop").read_text(encoding="utf-8")
         self.assertIn("Keywords=", hub_content)
+        self.assertIn("StartupNotify=false", hub_content)
+        self.assertIn("Exec=/usr/bin/antigravity %U", hub_content)
 
         import shutil
         import subprocess
         if shutil.which("desktop-file-validate"):
             res = subprocess.run(["desktop-file-validate"] + [str(f) for f in desktop_dir.glob("*.desktop")], capture_output=True, text=True)
             self.assertEqual(res.returncode, 0, f"desktop-file-validate failed: {res.stderr}")
+
+    def test_mime_metainfo_and_apparmor(self):
+        import xml.etree.ElementTree as ET
+        import shutil
+        import subprocess
+
+        desktop_dir = repo_root / "desktop"
+
+        # Shared MIME-info XML
+        mime_xml = desktop_dir / "mime" / "antigravity-ide-workspace.xml"
+        self.assertTrue(mime_xml.exists())
+        mime_root = ET.fromstring(mime_xml.read_text(encoding="utf-8"))
+        mime_types = [el.attrib.get("type") for el in mime_root.findall("{http://www.freedesktop.org/standards/shared-mime-info}mime-type")]
+        self.assertIn("application/x-antigravity-workspace", mime_types)
+        self.assertIn("application/x-code-workspace", mime_types)
+        globs = [el.attrib.get("pattern") for el in mime_root.iter("{http://www.freedesktop.org/standards/shared-mime-info}glob")]
+        self.assertIn("*.antigravity-workspace", globs)
+        self.assertIn("*.code-workspace", globs)
+
+        # AppStream MetaInfo XML
+        metainfo_files = sorted((desktop_dir / "metainfo").glob("*.metainfo.xml"))
+        self.assertEqual([p.name for p in metainfo_files], ["antigravity-ide.metainfo.xml", "antigravity.metainfo.xml"])
+        for mf in metainfo_files:
+            root = ET.fromstring(mf.read_text(encoding="utf-8"))
+            self.assertEqual(root.tag, "component")
+            self.assertEqual(root.attrib.get("type"), "desktop-application")
+            self.assertIsNotNone(root.find("launchable"))
+
+        if shutil.which("appstreamcli"):
+            res = subprocess.run(
+                ["appstreamcli", "validate", "--no-net"] + [str(mf) for mf in metainfo_files],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res.returncode, 0, f"appstreamcli validate failed: {res.stdout}\n{res.stderr}")
+
+        # Ubuntu 24.04+ AppArmor 4.0 profiles
+        for pkg in ("antigravity", "antigravity-ide"):
+            aa_file = desktop_dir / "apparmor" / pkg
+            self.assertTrue(aa_file.exists())
+            aa_txt = aa_file.read_text(encoding="utf-8")
+            self.assertIn("abi <abi/4.0>,", aa_txt)
+            self.assertIn(f"profile {pkg} /usr/share/{pkg}/{pkg}", aa_txt)
+            self.assertIn("userns,", aa_txt)
 
     def test_file_manager_integrations(self):
         desktop_dir = repo_root / "desktop"
@@ -146,7 +201,8 @@ class TestPackagingLogic(unittest.TestCase):
         self.assertIn("Nautilus", content)
         self.assertIn("Caja", content)
         self.assertIn("Open in Antigravity IDE", content)
-        self.assertIn("antigravity-ide", content)
+        self.assertIn("Gio.DesktopAppInfo", content)
+        self.assertNotIn("subprocess.Popen", content)
         compile(content, str(nautilus_script), "exec")
         self.assertFalse((desktop_dir / "nautilus" / "__pycache__").exists())
 
@@ -155,9 +211,9 @@ class TestPackagingLogic(unittest.TestCase):
         self.assertTrue(dolphin_file.exists())
         dolphin_content = dolphin_file.read_text(encoding="utf-8")
         self.assertIn("Type=Service", dolphin_content)
-        self.assertIn("KonqPopupMenu/Plugin", dolphin_content)
+        self.assertIn("X-KDE-ServiceTypes=KonqPopupMenu/Plugin", dolphin_content)
         self.assertIn("openInAntigravityIde", dolphin_content)
-        self.assertIn("Exec=antigravity-ide %F", dolphin_content)
+        self.assertIn("Exec=/usr/share/antigravity-ide/bin/antigravity-ide-gui %F", dolphin_content)
         self.assertIn("all/allfiles;", dolphin_content)
 
         # Nemo Action
@@ -166,17 +222,100 @@ class TestPackagingLogic(unittest.TestCase):
         nemo_content = nemo_file.read_text(encoding="utf-8")
         self.assertIn("[Nemo Action]", nemo_content)
         self.assertIn("Open in Antigravity IDE", nemo_content)
-        self.assertIn("Exec=antigravity-ide %F", nemo_content)
+        self.assertIn("Exec=/usr/share/antigravity-ide/bin/antigravity-ide-gui %F", nemo_content)
 
         # Build script packaging recommendations
         build_script = (repo_root / "scripts" / "build_packages.py").read_text(encoding="utf-8")
-        self.assertIn("Recommends:     nautilus-python", build_script)
-        self.assertIn("python3-nautilus", build_script)
+        self.assertIn("((nautilus-python or python3-nautilus) if nautilus)", build_script)
+        self.assertIn("Suggests: python3-nautilus", build_script)
 
         # Installer integration checks
         installer = (repo_root / "install.sh").read_text(encoding="utf-8")
         self.assertIn("nautilus-python", installer)
         self.assertIn("python3-nautilus", installer)
+
+    def test_launcher_flags_icons_and_completions(self):
+        import os
+        import shutil
+        import struct
+        import subprocess
+        import tempfile
+        import zlib
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            # 1. Verify flags launcher script parses config & passes CLI args cleanly
+            target = tmp_path / "dummy-target.sh"
+            target.write_text("#!/usr/bin/env bash\nprintf '%s\\n' \"$@\"\n", encoding="utf-8")
+            os.chmod(target, 0o755)
+
+            launcher = tmp_path / "launcher.sh"
+            launcher.write_text(make_flags_launcher(str(target), "test-flags.conf"), encoding="utf-8")
+            os.chmod(launcher, 0o755)
+
+            cfg_dir = tmp_path / "cfg"
+            cfg_dir.mkdir()
+            (cfg_dir / "test-flags.conf").write_text(
+                "# Comment line\n\n  --enable-wayland-ime  \n--ozone-platform=wayland --disable-gpu\n",
+                encoding="utf-8",
+            )
+            env = dict(os.environ, XDG_CONFIG_HOME=str(cfg_dir))
+            res = subprocess.run([str(launcher), "--version", "foo bar"], capture_output=True, text=True, env=env)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertEqual(
+                res.stdout.splitlines(),
+                ["--enable-wayland-ime", "--ozone-platform=wayland", "--disable-gpu", "--version", "foo bar"],
+            )
+
+            # Without flags file, passes only CLI args
+            env_empty = dict(os.environ, XDG_CONFIG_HOME=str(tmp_path / "missing-cfg"))
+            res_empty = subprocess.run([str(launcher), "--help"], capture_output=True, text=True, env=env_empty)
+            self.assertEqual(res_empty.returncode, 0)
+            self.assertEqual(res_empty.stdout.splitlines(), ["--help"])
+
+            # 2. Verify multi-size icon generation from synthetic 1024x1024 PNG
+            def _png_chunk(tag, data):
+                return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+            width = height = 1024
+            raw_scanlines = b"\x00" + (b"\x00\x80\xff\xff" * width)
+            raw_data = raw_scanlines * height
+            ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+            png_bytes = b"\x89PNG\r\n\x1a\n" + _png_chunk(b"IHDR", ihdr) + _png_chunk(b"IDAT", zlib.compress(raw_data, 1)) + _png_chunk(b"IEND", b"")
+
+            src_png = tmp_path / "src.png"
+            src_png.write_bytes(png_bytes)
+            icon_out = tmp_path / "icons"
+            generated = generate_icon_sizes(src_png, icon_out, "antigravity-ide")
+
+            has_resizer = bool(shutil.which("magick") or shutil.which("convert"))
+            if not has_resizer:
+                try:
+                    __import__("PIL.Image")
+                    has_resizer = True
+                except ImportError:
+                    pass
+
+            if has_resizer:
+                self.assertEqual(sorted(generated.keys()), [48, 64, 128, 256, 512])
+                for sz, path in generated.items():
+                    data = path.read_bytes()
+                    self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+                    w, h = struct.unpack(">II", data[16:24])
+                    self.assertEqual((w, h), (sz, sz))
+            else:
+                self.assertIn(512, generated)
+
+            # 3. Verify bash & zsh alias completions bind agy-ide
+            bash_alias = make_bash_alias_completion("antigravity-ide", "agy-ide")
+            self.assertIn("complete -F _antigravity-ide agy-ide", bash_alias)
+
+            zsh_src = tmp_path / "_antigravity-ide"
+            zsh_src.write_text("#compdef antigravity-ide\n_arguments '*:file:_files'\n", encoding="utf-8")
+            zsh_alias = make_zsh_alias_completion(zsh_src, "agy-ide")
+            self.assertTrue(zsh_alias.startswith("#compdef agy-ide\n"))
+            self.assertNotIn("#compdef antigravity-ide", zsh_alias)
 
     def test_llms_txt(self):
         llms_file = repo_root / "llms.txt"
@@ -689,6 +828,10 @@ class TestPackagingLogic(unittest.TestCase):
         # Electron needs libgbm; soname-based RPM deps resolve on Fedora and openSUSE
         self.assertIn("libgbm.so.1()(64bit)", build_script)
         self.assertIn("libgtk-3.so.0()(64bit)", build_script)
+        self.assertIn("libayatana-appindicator3.so.1()(64bit)", build_script)
+        self.assertIn("libayatana-appindicator3-1 | libappindicator3-1", build_script)
+        self.assertIn("antigravity-flags.conf", build_script)
+        self.assertIn("antigravity-ide-flags.conf", build_script)
         self.assertIn("libgbm1", build_script)
         self.assertIn("libasound2t64 | libasound2", build_script)
         self.assertIn("%defattr(-,root,root,-)", build_script)
