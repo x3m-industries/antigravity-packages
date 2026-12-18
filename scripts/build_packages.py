@@ -17,34 +17,77 @@ import argparse
 import urllib.request
 from pathlib import Path
 
-def extract_asar_file(asar_path, target_file, output_path):
-    """Extract a specific file from an Electron asar archive."""
+def extract_asar_bytes(asar_path, target_file):
+    """Read a specific top-level file's bytes from an Electron asar archive."""
     try:
         with open(asar_path, "rb") as f:
             buf = f.read(16)
             if len(buf) < 16:
-                return False
+                return None
             magic, header_size, header_json_size, header_len = struct.unpack('<IIII', buf)
             header_json = f.read(header_len).decode('utf-8', errors='ignore')
             header = json.loads(header_json)
-            
+
             file_info = header.get("files", {}).get(target_file)
             if not file_info:
-                return False
-            
+                return None
+
             offset = int(file_info["offset"])
             size = int(file_info["size"])
             payload_start = 8 + header_size
             f.seek(payload_start + offset)
             data = f.read(size)
             if len(data) != size:
-                return False
-            with open(output_path, "wb") as out:
-                out.write(data)
-            return True
+                return None
+            return data
     except Exception as e:
         print(f"Warning extracting {target_file} from {asar_path}: {e}")
+        return None
+
+
+def extract_asar_file(asar_path, target_file, output_path):
+    """Extract a specific file from an Electron asar archive."""
+    data = extract_asar_bytes(asar_path, target_file)
+    if data is None:
         return False
+    with open(output_path, "wb") as out:
+        out.write(data)
+    return True
+
+
+def extract_asar_wm_class(asar_path):
+    """Return the Wayland app_id / StartupWMClass derived from app.asar package.json desktopName."""
+    data = extract_asar_bytes(asar_path, "package.json")
+    if not data:
+        return None
+    try:
+        pkg = json.loads(data.decode("utf-8"))
+    except Exception:
+        return None
+    desktop_name = (pkg.get("desktopName") or "").strip()
+    if not desktop_name:
+        return None
+    if desktop_name.endswith(".desktop"):
+        desktop_name = desktop_name[:-len(".desktop")]
+    return desktop_name or None
+
+
+def sync_desktop_wm_class(desktop_template_path, output_path, wm_class):
+    """Write a copy of desktop_template_path with StartupWMClass updated to wm_class."""
+    text = Path(desktop_template_path).read_text(encoding="utf-8")
+    if wm_class:
+        lines = text.splitlines(keepends=True)
+        replaced = False
+        for idx, line in enumerate(lines):
+            if line.startswith("StartupWMClass="):
+                lines[idx] = f"StartupWMClass={wm_class}\n"
+                replaced = True
+                break
+        if not replaced:
+            lines.append(f"StartupWMClass={wm_class}\n")
+        text = "".join(lines)
+    Path(output_path).write_text(text, encoding="utf-8")
+    return Path(output_path)
 
 def download_file(url, output_path):
     print(f"Downloading {url} -> {output_path}")
@@ -837,6 +880,12 @@ def main():
             extracted = False
             if asar_path.exists():
                 extracted = extract_asar_file(str(asar_path), "icon.png", str(icon_file))
+                wm_class = extract_asar_wm_class(str(asar_path))
+                if wm_class:
+                    synced_desktop = work_dir / f"{args.package}.desktop"
+                    sync_desktop_wm_class(desktop_file, synced_desktop, wm_class)
+                    desktop_file = synced_desktop
+                    print(f"Synced StartupWMClass={wm_class} from app.asar desktopName")
             if not extracted or not icon_file.exists() or icon_file.stat().st_size == 0:
                 fallback_icon = repo_root / "assets" / "icon.png"
                 if fallback_icon.exists():

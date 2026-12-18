@@ -11,6 +11,8 @@ sys.path.insert(0, str(repo_root / "scripts"))
 from build_packages import (
     split_version,
     resolve_app_binary,
+    extract_asar_wm_class,
+    sync_desktop_wm_class,
     generate_icon_sizes,
     make_flags_launcher,
     make_bash_alias_completion,
@@ -139,6 +141,7 @@ class TestPackagingLogic(unittest.TestCase):
         hub_content = (desktop_dir / "antigravity.desktop").read_text(encoding="utf-8")
         self.assertIn("Keywords=", hub_content)
         self.assertIn("StartupNotify=false", hub_content)
+        self.assertIn("StartupWMClass=antigravity-app", hub_content)
         self.assertIn("Exec=/usr/bin/antigravity %U", hub_content)
 
         import shutil
@@ -283,6 +286,31 @@ class TestPackagingLogic(unittest.TestCase):
             (ide_missing_cli / "antigravity-ide").write_bytes(b"\x7fELF")
             with self.assertRaises(FileNotFoundError):
                 resolve_app_binary("antigravity-ide", ide_missing_cli)
+
+            # 0b. Verify extract_asar_wm_class & sync_desktop_wm_class
+            import json
+            pkg_payload = json.dumps({"name": "antigravity", "desktopName": "antigravity-app.desktop"}).encode("utf-8")
+            header_json = json.dumps({"files": {"package.json": {"size": len(pkg_payload), "offset": "0"}}}).encode("utf-8")
+            pad = (-len(header_json)) % 4
+            header_padded = header_json + (b"\x00" * pad)
+            header_json_size = 4 + len(header_padded)
+            header_size = 4 + header_json_size
+            asar_file = tmp_path / "app.asar"
+            asar_file.write_bytes(
+                struct.pack("<IIII", 4, header_size, header_json_size, len(header_json))
+                + header_padded
+                + pkg_payload
+            )
+            self.assertEqual(extract_asar_wm_class(str(asar_file)), "antigravity-app")
+
+            synced = sync_desktop_wm_class(
+                repo_root / "desktop" / "antigravity.desktop",
+                tmp_path / "antigravity-synced.desktop",
+                "antigravity-next",
+            )
+            synced_txt = synced.read_text(encoding="utf-8")
+            self.assertIn("StartupWMClass=antigravity-next\n", synced_txt)
+            self.assertNotIn("StartupWMClass=antigravity-app", synced_txt)
 
             # 1. Verify flags launcher script parses config & passes CLI args cleanly
             target = tmp_path / "dummy-target.sh"
