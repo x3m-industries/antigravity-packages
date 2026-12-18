@@ -149,10 +149,20 @@ verify_app() {
     echo "  ✓ all shared libraries resolve in $dir"
 }
 
+verify_flags_wrapper() {
+    local wrapper="$1"
+    test -x "$wrapper" || fail "$wrapper is missing or not executable"
+    local target
+    target=$(sed -n 's/^exec "\(\/[^"]*\)".*/\1/p' "$wrapper" | head -n 1)
+    [ -n "$target" ] || fail "$wrapper does not contain an absolute exec target"
+    test -x "$target" || fail "$wrapper exec target '$target' is missing or not executable"
+    head -c 4 "$target" | grep -aq "ELF" || fail "$wrapper exec target '$target' is not an ELF executable"
+    echo "  ✓ $wrapper -> $target (executable ELF)"
+}
+
 verify_ide_integrations() {
     echo "Verifying IDE desktop integrations..."
-    test -x /usr/share/antigravity-ide/bin/antigravity-ide-gui || fail "/usr/share/antigravity-ide/bin/antigravity-ide-gui is missing or not executable"
-    echo "  ✓ /usr/share/antigravity-ide/bin/antigravity-ide-gui is executable"
+    verify_flags_wrapper /usr/share/antigravity-ide/bin/antigravity-ide-gui
     for f in \
         /usr/share/applications/antigravity-ide-url-handler.desktop \
         /usr/share/mime/packages/antigravity-ide-workspace.xml \
@@ -181,6 +191,7 @@ verify_launch() {
 
 if [ "${EXPECT_HUB:-0}" = 1 ]; then
     verify_app antigravity /usr/bin/antigravity /usr/bin/agy-app antigravity.desktop
+    verify_flags_wrapper /usr/bin/antigravity
     test -x /usr/bin/agy-hub || fail "/usr/bin/agy-hub compatibility symlink is missing or not executable"
     echo "  ✓ /usr/bin/agy-hub compatibility symlink is executable"
 fi

@@ -33,7 +33,9 @@ package() {
     fi
 
     # Ensure executable permissions on real binary (do not chmod /usr/bin symlink)
-    if [ -f "${pkgdir}/usr/share/antigravity/antigravity" ]; then
-        chmod 0755 "${pkgdir}/usr/share/antigravity/antigravity"
-    fi
+    for bin in "${pkgdir}/usr/share/antigravity/antigravity-app" "${pkgdir}/usr/share/antigravity/antigravity"; do
+        if [ -f "$bin" ]; then
+            chmod 0755 "$bin"
+        fi
+    done
 }

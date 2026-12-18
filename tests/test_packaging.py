@@ -10,6 +10,7 @@ sys.path.insert(0, str(repo_root / "scripts"))
 
 from build_packages import (
     split_version,
+    resolve_app_binary,
     generate_icon_sizes,
     make_flags_launcher,
     make_bash_alias_completion,
@@ -182,12 +183,16 @@ class TestPackagingLogic(unittest.TestCase):
             self.assertEqual(res.returncode, 0, f"appstreamcli validate failed: {res.stdout}\n{res.stderr}")
 
         # Ubuntu 24.04+ AppArmor 4.0 profiles
-        for pkg in ("antigravity", "antigravity-ide"):
+        expected_profiles = {
+            "antigravity": "profile antigravity /usr/share/antigravity/{antigravity,antigravity-app} flags=(unconfined)",
+            "antigravity-ide": "profile antigravity-ide /usr/share/antigravity-ide/antigravity-ide flags=(unconfined)",
+        }
+        for pkg, expected_header in expected_profiles.items():
             aa_file = desktop_dir / "apparmor" / pkg
             self.assertTrue(aa_file.exists())
             aa_txt = aa_file.read_text(encoding="utf-8")
             self.assertIn("abi <abi/4.0>,", aa_txt)
-            self.assertIn(f"profile {pkg} /usr/share/{pkg}/{pkg}", aa_txt)
+            self.assertIn(expected_header, aa_txt)
             self.assertIn("userns,", aa_txt)
 
     def test_file_manager_integrations(self):
@@ -244,6 +249,40 @@ class TestPackagingLogic(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
+
+            # 0. Verify resolve_app_binary handles upstream binary renames & fails fast
+            hub_new = tmp_path / "hub-new"
+            hub_new.mkdir()
+            (hub_new / "antigravity-app").write_bytes(b"\x7fELF")
+            self.assertEqual(resolve_app_binary("antigravity", hub_new), "antigravity-app")
+
+            hub_legacy = tmp_path / "hub-legacy"
+            hub_legacy.mkdir()
+            (hub_legacy / "antigravity").write_bytes(b"\x7fELF")
+            self.assertEqual(resolve_app_binary("antigravity", hub_legacy), "antigravity")
+
+            hub_both = tmp_path / "hub-both"
+            hub_both.mkdir()
+            (hub_both / "antigravity").write_bytes(b"\x7fELF")
+            (hub_both / "antigravity-app").write_bytes(b"\x7fELF")
+            self.assertEqual(resolve_app_binary("antigravity", hub_both), "antigravity-app")
+
+            hub_missing = tmp_path / "hub-missing"
+            hub_missing.mkdir()
+            with self.assertRaises(FileNotFoundError):
+                resolve_app_binary("antigravity", hub_missing)
+
+            ide_ok = tmp_path / "ide-ok"
+            (ide_ok / "bin").mkdir(parents=True)
+            (ide_ok / "antigravity-ide").write_bytes(b"\x7fELF")
+            (ide_ok / "bin" / "antigravity-ide").write_text("#!/bin/sh\n", encoding="utf-8")
+            self.assertEqual(resolve_app_binary("antigravity-ide", ide_ok), "antigravity-ide")
+
+            ide_missing_cli = tmp_path / "ide-missing-cli"
+            ide_missing_cli.mkdir()
+            (ide_missing_cli / "antigravity-ide").write_bytes(b"\x7fELF")
+            with self.assertRaises(FileNotFoundError):
+                resolve_app_binary("antigravity-ide", ide_missing_cli)
 
             # 1. Verify flags launcher script parses config & passes CLI args cleanly
             target = tmp_path / "dummy-target.sh"

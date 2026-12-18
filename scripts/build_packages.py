@@ -150,6 +150,36 @@ def make_zsh_alias_completion(src_zsh_path, alias_cmd):
     return "".join(lines)
 
 
+def resolve_app_binary(package_name, app_source_dir):
+    """Return the relative path to the main application binary inside app_source_dir.
+
+    Fails fast with FileNotFoundError if upstream renames or removes the expected
+    executable so we never ship a launcher wrapper pointing at a missing file.
+    """
+    src_dir = Path(app_source_dir)
+    if package_name == "antigravity":
+        candidates = ("antigravity-app", "antigravity")
+    elif package_name == "antigravity-ide":
+        cli_bin = src_dir / "bin" / "antigravity-ide"
+        if not cli_bin.is_file():
+            raise FileNotFoundError(
+                f"Expected CLI binary 'bin/antigravity-ide' not found in {src_dir}"
+            )
+        candidates = ("antigravity-ide",)
+    else:
+        raise ValueError(f"Unsupported package_name: {package_name}")
+
+    for rel in candidates:
+        if (src_dir / rel).is_file():
+            return rel
+
+    top_entries = sorted(p.name for p in src_dir.iterdir()) if src_dir.is_dir() else []
+    raise FileNotFoundError(
+        f"Expected binary for {package_name} not found in {src_dir} "
+        f"(checked: {', '.join(candidates)}; top-level entries: {', '.join(top_entries)})"
+    )
+
+
 def split_version(version_full):
     """Split 2.5.5-4923483625488384 into version and release."""
     if "-" in version_full:
@@ -171,7 +201,7 @@ def sanitize_tree_permissions(directory):
             if os.path.islink(p):
                 continue
             is_exec = False
-            if f in ["antigravity", "antigravity-ide", "chrome-sandbox", "chrome_crashpad_handler", "language_server", "webm_encoder", "rg"] or f.startswith("language_server"):
+            if f in ["antigravity", "antigravity-app", "antigravity-ide", "chrome-sandbox", "chrome_crashpad_handler", "language_server", "webm_encoder", "rg"] or f.startswith("language_server"):
                 is_exec = True
             elif f.endswith(".sh") or "/bin/" in p or "/node_modules/.bin/" in p:
                 is_exec = True
@@ -198,7 +228,8 @@ def build_rpm(package_name, version, release, arch, app_source_dir, output_dir, 
         (rpm_root / sub).mkdir(parents=True, exist_ok=True)
 
     install_dest = f"/usr/share/{package_name}"
-    bin_target = f"{install_dest}/bin/{package_name}" if package_name == "antigravity-ide" else f"{install_dest}/{package_name}"
+    app_bin_rel = resolve_app_binary(package_name, app_source_dir)
+    bin_target = f"{install_dest}/bin/{package_name}" if package_name == "antigravity-ide" else f"{install_dest}/{app_bin_rel}"
 
     gen_dir = work_dir / "generated"
     gen_dir.mkdir(parents=True, exist_ok=True)
@@ -247,7 +278,7 @@ chmod 0644 %{{buildroot}}/usr/share/metainfo/{package_name}.metainfo.xml
     if package_name == "antigravity":
         launcher_src = gen_dir / "antigravity-launcher"
         launcher_src.write_text(
-            make_flags_launcher("/usr/share/antigravity/antigravity", "antigravity-flags.conf"),
+            make_flags_launcher(f"{install_dest}/{app_bin_rel}", "antigravity-flags.conf"),
             encoding="utf-8",
         )
         bin_install = f"""mkdir -p "%{{buildroot}}/usr/bin"
@@ -259,7 +290,7 @@ ln -sf "/usr/bin/{package_name}" "%{{buildroot}}/usr/bin/{legacy_short_bin}"
     else:
         gui_launcher_src = gen_dir / "antigravity-ide-gui"
         gui_launcher_src.write_text(
-            make_flags_launcher("/usr/share/antigravity-ide/antigravity-ide", "antigravity-ide-flags.conf"),
+            make_flags_launcher(f"{install_dest}/{app_bin_rel}", "antigravity-ide-flags.conf"),
             encoding="utf-8",
         )
         bin_install = f"""mkdir -p "%{{buildroot}}{install_dest}/bin"
@@ -492,6 +523,7 @@ def build_deb(package_name, version, release, arch, app_source_dir, output_dir, 
             pass
 
     # Launchers & /usr/bin symlinks
+    app_bin_rel = resolve_app_binary(package_name, app_source_dir)
     bin_dir = stage_dir / "usr" / "bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
     short_bin = "agy-ide" if package_name == "antigravity-ide" else "agy-app"
@@ -499,7 +531,7 @@ def build_deb(package_name, version, release, arch, app_source_dir, output_dir, 
     if package_name == "antigravity":
         launcher_path = bin_dir / package_name
         launcher_path.write_text(
-            make_flags_launcher("/usr/share/antigravity/antigravity", "antigravity-flags.conf"),
+            make_flags_launcher(f"/usr/share/{package_name}/{app_bin_rel}", "antigravity-flags.conf"),
             encoding="utf-8",
         )
         os.chmod(launcher_path, 0o755)
@@ -508,7 +540,7 @@ def build_deb(package_name, version, release, arch, app_source_dir, output_dir, 
         gui_bin_dir.mkdir(parents=True, exist_ok=True)
         gui_launcher = gui_bin_dir / "antigravity-ide-gui"
         gui_launcher.write_text(
-            make_flags_launcher("/usr/share/antigravity-ide/antigravity-ide", "antigravity-ide-flags.conf"),
+            make_flags_launcher(f"/usr/share/{package_name}/{app_bin_rel}", "antigravity-ide-flags.conf"),
             encoding="utf-8",
         )
         os.chmod(gui_launcher, 0o755)
