@@ -35,12 +35,12 @@ curl -fsSL https://x3m-industries.github.io/antigravity-packages/install.sh | ba
 
 ## Included Components
 
-Google distributes standalone Linux tarballs without native package repositories. This project packages them into signed RPM and DEB repositories alongside the user-space CLI installer:
+Google distributes standalone Linux tarballs for Antigravity IDE (and no official RPM repositories). This project packages both desktop apps into signed RPM and DEB repositories alongside the user-space CLI installer:
 
 | Icon | Package / Command | Component | Highlights | Architectures | Official Docs |
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | <img src="assets/logo.png" width="32" height="32" alt="Antigravity IDE" style="border-radius:8px;"> | **`antigravity-ide`** | **[Google Antigravity IDE](https://antigravity.google/product/antigravity-ide)** | AI-first desktop code editor. Native RPM/DEB, desktop entry, `antigravity-ide://` OAuth handler, file manager menus. | `x86_64`, `aarch64` / `arm64` | [IDE Docs](https://antigravity.google/product/antigravity-ide) |
-| <img src="assets/hub-logo.png" width="32" height="32" alt="Antigravity App" style="border-radius:8px;"> | **`antigravity`** | **[Google Antigravity App](https://antigravity.google/product/antigravity-2)** | Desktop agent platform (2.0). Native RPM/DEB, desktop entry, `antigravity://` OAuth handler. | `x86_64`, `aarch64` / `arm64` | [App Docs](https://antigravity.google/product/antigravity-2) |
+| <img src="assets/hub-logo.png" width="32" height="32" alt="Antigravity App" style="border-radius:8px;"> | **`antigravity`** *(alias: `antigravity-app`)* | **[Google Antigravity App](https://antigravity.google/product/antigravity-2)** | Desktop agent platform (2.0). Native RPM/DEB (`Provides: antigravity-app`), desktop entry, `antigravity://` OAuth handler. | `x86_64`, `aarch64` / `arm64` | [App Docs](https://antigravity.google/product/antigravity-2) |
 | <img src="assets/antigravity.png" width="32" height="32" alt="Antigravity CLI" style="border-radius:8px;"> | **`agy`** | **[Google Antigravity CLI](https://antigravity.google/docs/cli/reference)** | Terminal coding agent installed into `~/.local/bin/agy` with built-in background auto-updates. | `x86_64`, `aarch64` / `arm64` | [CLI Docs](https://antigravity.google/docs/cli/reference) |
 
 ---
@@ -168,6 +168,9 @@ sudo apt install antigravity-ide antigravity
 sudo apt update && sudo apt install --only-upgrade antigravity-ide antigravity
 ```
 
+> [!NOTE]
+> **Using Google's official APT repo for Antigravity App?** Google now provides an official Debian/Ubuntu APT repository (`antigravity-app` on [antigravity.google/download](https://antigravity.google/download)) for **Antigravity App only** (not Antigravity IDE, and no RPM/DNF/Zypper repo). You can use Google's official `antigravity-app` alongside `antigravity-ide` from this repository without conflicts — our `antigravity` package provides the `antigravity-app` alias for convenience without hijacking Google's package on `apt upgrade`.
+
 <a id="opensuse-zypper"></a>
 #### openSUSE Tumbleweed & Leap (Zypper) — [Web Guide](https://x3m-industries.github.io/antigravity-packages/opensuse.html)
 
@@ -197,7 +200,7 @@ sudo zypper refresh && sudo zypper update antigravity-ide antigravity
   ```
 - **Option 3 — Convert `.deb` with `debtap`:**
   ```bash
-  curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_2.10.0-5643617398816768_amd64.deb
+  curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_2.10.0-5643617398816768.1_amd64.deb
   debtap -u && debtap antigravity-ide_*.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst
   ```
 
@@ -239,7 +242,7 @@ Both packages install binaries and short CLI aliases under `/usr/bin`:
 | :--- | :--- | :--- | :--- |
 | **`agy`** | Antigravity CLI | Terminal agent & background runner | User-space (`~/.local/bin/agy`) |
 | **`agy-ide`** | Antigravity IDE | Alias for `/usr/bin/antigravity-ide` (e.g. `agy-ide .`) | System (`/usr/bin/agy-ide`) |
-| **`agy-app`** | Antigravity App | Alias for `/usr/bin/antigravity` (`agy-hub` kept for compatibility) | System (`/usr/bin/agy-app`) |
+| **`agy-app`** | Antigravity App | Alias for `/usr/bin/antigravity` (`antigravity-app` & `agy-hub` also linked) | System (`/usr/bin/agy-app`) |
 
 ```bash
 antigravity-ide ./my-project                  # Open a project folder
@@ -252,7 +255,7 @@ antigravity                                   # Launch Antigravity App
 - **Workspace MIME Types:** Associates `.code-workspace` and `.antigravity-workspace` files via Shared MIME-info XML (`/usr/share/mime/packages/antigravity-ide-workspace.xml`).
 - **Hardened Sandbox & AppArmor:** Sets `04755 root:root` on `chrome-sandbox` and ships Ubuntu 24.04+ AppArmor 4.0 `userns` profiles so Electron runs cleanly without `--no-sandbox`.
 - **Multi-Size Icons & AppStream MetaInfo:** Installs spec-compliant `48×48` through `512×512` icons in `hicolor` (plus `/usr/share/pixmaps`) and AppStream XML for GNOME Software / KDE Discover.
-- **Upgrade-Safe User Flags:** Place custom Electron/Wayland flags (e.g. `--enable-wayland-ime`) in `~/.config/antigravity-ide-flags.conf` or `~/.config/antigravity-flags.conf` to persist across updates.
+- **Upgrade-Safe User Flags:** Place custom Electron/Wayland flags (e.g. `--enable-wayland-ime`) in `~/.config/antigravity-ide-flags.conf` or `~/.config/antigravity-flags.conf` (or `~/.config/antigravity-app-flags.conf`) to persist across updates.
 - **Shell Completions:** Ships Bash (`/usr/share/bash-completion`) and Zsh (`/usr/share/zsh`) completions for both `antigravity-ide` and `agy-ide`.
 
 ### File Manager Right-Click Menus

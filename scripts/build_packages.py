@@ -150,24 +150,30 @@ def generate_icon_sizes(src_icon, out_dir, package_name, sizes=ICON_SIZES):
     return {512: fallback}
 
 
-def make_flags_launcher(binary_path, flags_conf_name):
+def make_flags_launcher(binary_path, flags_conf_name, extra_conf_name=None):
     """Return a bash launcher script reading user flags from ~/.config/<flags_conf_name>."""
+    conf_files = [flags_conf_name]
+    if extra_conf_name and extra_conf_name != flags_conf_name:
+        conf_files.append(extra_conf_name)
+    conf_list_bash = " ".join(f'"${{XDG_CONFIG_HOME:-$HOME/.config}}/{name}"' for name in conf_files)
+    conf_comment = " and ".join(f"${{XDG_CONFIG_HOME:-$HOME/.config}}/{name}" for name in conf_files)
     return (
         "#!/usr/bin/env bash\n"
         "# Launcher wrapper reading optional user flags (comments '#' and blank lines ignored)\n"
-        f"# from ${{XDG_CONFIG_HOME:-$HOME/.config}}/{flags_conf_name}\n"
-        f'FLAGS_FILE="${{XDG_CONFIG_HOME:-$HOME/.config}}/{flags_conf_name}"\n'
+        f"# from {conf_comment}\n"
         "USER_FLAGS=()\n"
-        'if [ -r "$FLAGS_FILE" ]; then\n'
-        '    while IFS= read -r line || [ -n "$line" ]; do\n'
-        '        line="${line#"${line%%[![:space:]]*}"}"\n'
-        '        line="${line%"${line##*[![:space:]]}"}"\n'
-        '        [ -z "$line" ] && continue\n'
-        '        [[ "$line" == "#"* ]] && continue\n'
-        '        read -r -a parts <<< "$line"\n'
-        '        USER_FLAGS+=("${parts[@]}")\n'
-        '    done < "$FLAGS_FILE"\n'
-        "fi\n"
+        f"for FLAGS_FILE in {conf_list_bash}; do\n"
+        '    if [ -r "$FLAGS_FILE" ]; then\n'
+        '        while IFS= read -r line || [ -n "$line" ]; do\n'
+        '            line="${line#"${line%%[![:space:]]*}"}"\n'
+        '            line="${line%"${line##*[![:space:]]}"}"\n'
+        '            [ -z "$line" ] && continue\n'
+        '            [[ "$line" == "#"* ]] && continue\n'
+        '            read -r -a parts <<< "$line"\n'
+        '            USER_FLAGS+=("${parts[@]}")\n'
+        '        done < "$FLAGS_FILE"\n'
+        '    fi\n'
+        "done\n"
         f'exec "{binary_path}" "${{USER_FLAGS[@]}}" "$@"\n'
     )
 
@@ -321,12 +327,17 @@ chmod 0644 %{{buildroot}}/usr/share/metainfo/{package_name}.metainfo.xml
     if package_name == "antigravity":
         launcher_src = gen_dir / "antigravity-launcher"
         launcher_src.write_text(
-            make_flags_launcher(f"{install_dest}/{app_bin_rel}", "antigravity-flags.conf"),
+            make_flags_launcher(
+                f"{install_dest}/{app_bin_rel}",
+                "antigravity-flags.conf",
+                extra_conf_name="antigravity-app-flags.conf",
+            ),
             encoding="utf-8",
         )
         bin_install = f"""mkdir -p "%{{buildroot}}/usr/bin"
 cp "{launcher_src}" "%{{buildroot}}/usr/bin/{package_name}"
 chmod 0755 "%{{buildroot}}/usr/bin/{package_name}"
+ln -sf "/usr/bin/{package_name}" "%{{buildroot}}/usr/bin/antigravity-app"
 ln -sf "/usr/bin/{package_name}" "%{{buildroot}}/usr/bin/{short_bin}"
 ln -sf "/usr/bin/{package_name}" "%{{buildroot}}/usr/bin/{legacy_short_bin}"
 """
@@ -445,7 +456,8 @@ chmod 0644 "%{{buildroot}}/usr/share/zsh/site-functions/_agy-ide"
         "Recommends:     libsecret-1.so.0()(64bit)\n"
         "Recommends:     ((nautilus-python or python3-nautilus) if nautilus)"
         if package_name == "antigravity-ide"
-        else "Recommends:     libsecret-1.so.0()(64bit)\n"
+        else "Provides:       antigravity-app = %{version}-%{release}\n"
+        "Recommends:     libsecret-1.so.0()(64bit)\n"
         "Recommends:     (libayatana-appindicator3.so.1()(64bit) or libappindicator3.so.1()(64bit))"
     )
     mime_update_rpm = "update-mime-database /usr/share/mime &> /dev/null || true\n" if package_name == "antigravity-ide" else ""
@@ -499,6 +511,7 @@ chmod 0644 "%{{buildroot}}/usr/share/applications/{package_name}.desktop"
 %defattr(-,root,root,-)
 {install_dest}
 /usr/bin/{package_name}
+{f"/usr/bin/antigravity-app" if package_name == "antigravity" else ""}
 /usr/bin/{short_bin}
 {f"/usr/bin/{legacy_short_bin}" if legacy_short_bin else ""}
 /usr/share/applications/{package_name}.desktop
@@ -574,10 +587,15 @@ def build_deb(package_name, version, release, arch, app_source_dir, output_dir, 
     if package_name == "antigravity":
         launcher_path = bin_dir / package_name
         launcher_path.write_text(
-            make_flags_launcher(f"/usr/share/{package_name}/{app_bin_rel}", "antigravity-flags.conf"),
+            make_flags_launcher(
+                f"/usr/share/{package_name}/{app_bin_rel}",
+                "antigravity-flags.conf",
+                extra_conf_name="antigravity-app-flags.conf",
+            ),
             encoding="utf-8",
         )
         os.chmod(launcher_path, 0o755)
+        os.symlink(f"/usr/bin/{package_name}", bin_dir / "antigravity-app")
     else:
         gui_bin_dir = install_dest / "bin"
         gui_bin_dir.mkdir(parents=True, exist_ok=True)
@@ -731,7 +749,12 @@ def build_deb(package_name, version, release, arch, app_source_dir, output_dir, 
     if package_name == "antigravity-ide":
         dep_extra_deb = "Recommends: libsecret-1-0\nSuggests: python3-nautilus\n"
     else:
-        dep_extra_deb = "Recommends: libsecret-1-0, libayatana-appindicator3-1 | libappindicator3-1\n"
+        dep_extra_deb = (
+            f"Provides: antigravity-app (= {deb_version})\n"
+            "Replaces: antigravity-app\n"
+            "Conflicts: antigravity-app\n"
+            "Recommends: libsecret-1-0, libayatana-appindicator3-1 | libappindicator3-1\n"
+        )
     # libgtk-3-0 / libasound2 are provided by their t64 replacements on Ubuntu 24.04+ / Debian 13+
     control_content = f"""Package: {package_name}
 Version: {deb_version}

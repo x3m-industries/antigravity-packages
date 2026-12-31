@@ -67,7 +67,17 @@ SUSE_LIVE_SCRIPT='
     rpm --version
     rpm --import "'"${RPM_BASE}"'/RPM-GPG-KEY-antigravity"
     zypper --non-interactive addrepo -f "'"${RPM_BASE}"'/" antigravity
-    zypper --non-interactive refresh antigravity
+    zypper_repo_ok=false
+    for attempt in 1 2 3 4 5 6; do
+        if zypper --non-interactive refresh antigravity; then
+            zypper_repo_ok=true
+            break
+        fi
+        echo "Zypper metadata sync mismatch (attempt ${attempt}/6); retrying after CDN propagation..." >&2
+        zypper --non-interactive clean --metadata antigravity || true
+        sleep 15
+    done
+    [ "$zypper_repo_ok" = "true" ] || { echo "ERROR: zypper refresh against live repo failed after 6 attempts" >&2; exit 1; }
     zypper --non-interactive info antigravity antigravity-ide
     zypper --non-interactive download antigravity antigravity-ide
     shopt -s globstar nullglob
@@ -90,10 +100,21 @@ SUSE_LIVE_SCRIPT='
 
 # 3. Fedora (dnf) live metadata & GPG key verification
 echo -e "\n---> [3/4] Testing live DNF repository in Fedora..."
+# shellcheck disable=SC2016
 DNF_LIVE_SCRIPT='
     set -euo pipefail
     curl -fsSL "'"${RPM_BASE}"'/antigravity.repo" -o /etc/yum.repos.d/antigravity.repo
-    dnf --disablerepo="*" --enablerepo=antigravity -y makecache
+    dnf_repo_ok=false
+    for attempt in 1 2 3 4 5 6; do
+        if dnf --disablerepo="*" --enablerepo=antigravity -y makecache --refresh; then
+            dnf_repo_ok=true
+            break
+        fi
+        echo "DNF metadata sync mismatch (attempt ${attempt}/6); retrying after CDN propagation..." >&2
+        dnf clean metadata || true
+        sleep 15
+    done
+    [ "$dnf_repo_ok" = "true" ] || { echo "ERROR: dnf makecache against live repo failed after 6 attempts" >&2; exit 1; }
     dnf --disablerepo="*" --enablerepo=antigravity info antigravity antigravity-ide
     echo "Live Fedora DNF check PASSED!"
 '

@@ -288,11 +288,13 @@ if command -v antigravity-ide > /dev/null 2>&1 || [ -x /usr/bin/antigravity-ide 
 fi
 
 INSTALLED_HUB_VER=""
-if command -v antigravity > /dev/null 2>&1 || [ -x /usr/bin/antigravity ]; then
+if command -v antigravity > /dev/null 2>&1 || [ -x /usr/bin/antigravity ] || command -v antigravity-app > /dev/null 2>&1 || [ -x /usr/bin/antigravity-app ]; then
     if command -v rpm > /dev/null 2>&1 && rpm -q antigravity > /dev/null 2>&1; then
         INSTALLED_HUB_VER="v$(rpm -q --qf "%{VERSION}" antigravity 2>/dev/null || true)"
     elif command -v dpkg-query > /dev/null 2>&1 && dpkg-query -W -f='${Version}' antigravity > /dev/null 2>&1; then
         INSTALLED_HUB_VER="v$(dpkg-query -W -f='${Version}' antigravity 2>/dev/null || true)"
+    elif command -v dpkg-query > /dev/null 2>&1 && dpkg-query -W -f='${Version}' antigravity-app > /dev/null 2>&1; then
+        INSTALLED_HUB_VER="v$(dpkg-query -W -f='${Version}' antigravity-app 2>/dev/null || true)"
     elif command -v pacman > /dev/null 2>&1 && pacman -Q antigravity-bin > /dev/null 2>&1; then
         INSTALLED_HUB_VER="v$(pacman -Q antigravity-bin 2>/dev/null | awk '{print $2}' || true)"
     elif command -v pacman > /dev/null 2>&1 && pacman -Q antigravity > /dev/null 2>&1; then
@@ -435,6 +437,9 @@ show_status() {
     if [ -f "${cfg_dir}/antigravity-flags.conf" ]; then
         echo -e "  • ${GREEN}App User Flags:${RESET}       ${cfg_dir}/antigravity-flags.conf ${GREEN}[Active]${RESET}"
     fi
+    if [ -f "${cfg_dir}/antigravity-app-flags.conf" ]; then
+        echo -e "  • ${GREEN}App User Flags:${RESET}       ${cfg_dir}/antigravity-app-flags.conf ${GREEN}[Active]${RESET}"
+    fi
     echo ""
 
     # Legacy / Manual installation conflicts (e.g. from manual /opt extractions)
@@ -481,8 +486,8 @@ print_downloads() {
     echo -e "  ${BOLD}Architecture Detected:${RESET} ${ARCH}\n"
 
     echo -e "  ${BOLD}1. Official Google Antigravity App (Agent Platform):${RESET}"
-    echo -e "     • x86_64:   ${CYAN}https://storage.googleapis.com/antigravity-public/antigravity-hub/2.40.0-5902526466359296/linux-x64/Antigravity.tar.gz${RESET}"
-    echo -e "     • aarch64:  ${CYAN}https://storage.googleapis.com/antigravity-public/antigravity-hub/2.40.0-5902526466359296/linux-arm/Antigravity.tar.gz${RESET}"
+    echo -e "     • x86_64:   ${CYAN}https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.1-4643048328658944/linux-x64/Antigravity.tar.gz${RESET}"
+    echo -e "     • aarch64:  ${CYAN}https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.1-4643048328658944/linux-arm/Antigravity.tar.gz${RESET}"
     echo ""
 
     echo -e "  ${BOLD}2. Official Google Antigravity IDE (AI Code Editor):${RESET}"
@@ -563,6 +568,7 @@ do_uninstall() {
     ${SUDO} rm -f /usr/bin/agy-ide
     ${SUDO} rm -f /usr/bin/agy-app
     ${SUDO} rm -f /usr/bin/agy-hub
+    [ -L /usr/bin/antigravity-app ] && ${SUDO} rm -f /usr/bin/antigravity-app
     ${SUDO} rm -f /usr/share/bash-completion/completions/agy-ide
     ${SUDO} rm -f /usr/share/zsh/site-functions/_agy-ide
 
@@ -853,6 +859,9 @@ install_desktop_integrations() {
         success "Created short CLI shortcut 'agy-ide' -> /usr/bin/antigravity-ide"
     fi
     if [ -x /usr/bin/antigravity ]; then
+        if [ ! -L /usr/bin/antigravity-app ]; then
+            ${SUDO} ln -sf /usr/bin/antigravity /usr/bin/antigravity-app
+        fi
         if [ ! -L /usr/bin/agy-app ]; then
             ${SUDO} ln -sf /usr/bin/antigravity /usr/bin/agy-app
             success "Created short CLI shortcut 'agy-app' -> /usr/bin/antigravity"
@@ -948,7 +957,7 @@ if [ "${INSTALL_IDE}" = true ] || [ "${INSTALL_HUB}" = true ]; then
             info "Arch Linux / Pacman environment detected (${DISTRO_ID})."
             echo -e "  • ${BOLD}Antigravity CLI ('agy'):${RESET} Installing seamlessly into ${TARGET_HOME}/.local/bin/agy (no root needed)."
             echo -e "  • ${BOLD}Desktop GUI Packages:${RESET} Install via ${CYAN}makepkg -si${RESET} (PKGBUILD) or ${CYAN}debtap${RESET}:"
-            echo -e "    ${CYAN}debtap antigravity-ide_2.10.0-5643617398816768_amd64.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst${RESET}"
+            echo -e "    ${CYAN}debtap antigravity-ide_2.10.0-5643617398816768.1_amd64.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst${RESET}"
             echo -e "    ${CYAN}https://github.com/x3m-industries/antigravity-packages/tree/main/pkgbuild${RESET}\n"
             ;;
         *)
@@ -987,7 +996,7 @@ success "Installation completed successfully!"
 if [ "${IS_ARCH}" = true ]; then
     echo -e "\n${BOLD}Arch Linux Quick Start:${RESET}"
     [ "${INSTALL_CLI}" = true ] && echo -e "  • Launch Antigravity CLI:     ${CYAN}agy${RESET}"
-    echo -e "  • Desktop GUI with debtap:    ${CYAN}curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_2.10.0-5643617398816768_amd64.deb && debtap antigravity-ide_2.10.0-5643617398816768_amd64.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst${RESET}"
+    echo -e "  • Desktop GUI with debtap:    ${CYAN}curl -fsSLO https://github.com/x3m-industries/antigravity-packages/releases/latest/download/antigravity-ide_2.10.0-5643617398816768.1_amd64.deb && debtap antigravity-ide_2.10.0-5643617398816768.1_amd64.deb && sudo pacman -U antigravity-ide-*.pkg.tar.zst${RESET}"
     echo -e "  • AUR PKGBUILD templates:     ${CYAN}https://github.com/x3m-industries/antigravity-packages/tree/main/pkgbuild${RESET}"
 else
     echo -e "\n${BOLD}Quick Start (Commands & Shortcuts):${RESET}"

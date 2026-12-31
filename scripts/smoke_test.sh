@@ -192,6 +192,8 @@ verify_launch() {
 if [ "${EXPECT_HUB:-0}" = 1 ]; then
     verify_app antigravity /usr/bin/antigravity /usr/bin/agy-app antigravity.desktop
     verify_flags_wrapper /usr/bin/antigravity
+    test -x /usr/bin/antigravity-app || fail "/usr/bin/antigravity-app alias symlink is missing or not executable"
+    echo "  ✓ /usr/bin/antigravity-app alias symlink is executable"
     test -x /usr/bin/agy-hub || fail "/usr/bin/agy-hub compatibility symlink is missing or not executable"
     echo "  ✓ /usr/bin/agy-hub compatibility symlink is executable"
 fi
@@ -228,7 +230,13 @@ if has_pkg "*${RPM_ARCH}.rpm"; then
         [ "$dnf_ok" = "true" ] || { echo "ERROR: dnf install failed after 3 attempts" >&2; exit 1; }
 
         echo "Verifying package database..."
-        [ "$EXPECT_HUB" = 1 ] && rpm -q antigravity
+        if [ "$EXPECT_HUB" = 1 ]; then
+            rpm -q antigravity
+            rpm -q --provides antigravity | grep -q "^antigravity-app = " || {
+                echo "ERROR: antigravity RPM does not provide antigravity-app alias" >&2
+                exit 1
+            }
+        fi
         [ "$EXPECT_IDE" = 1 ] && rpm -q antigravity-ide
         if [ "$EXPECT_IDE" = 1 ] && rpm -q nautilus > /dev/null 2>&1; then
             echo "ERROR: antigravity-ide unexpectedly pulled in nautilus!" >&2
@@ -305,7 +313,13 @@ if has_pkg "*_${DEB_ARCH}.deb"; then
         [ "$apt_ok" = "true" ] || { echo "ERROR: apt-get install failed after 3 attempts" >&2; exit 1; }
 
         echo "Verifying package database..."
-        [ "$EXPECT_HUB" = 1 ] && dpkg -s antigravity > /dev/null
+        if [ "$EXPECT_HUB" = 1 ]; then
+            dpkg -s antigravity > /dev/null
+            dpkg -s antigravity | grep -q "^Provides:.*antigravity-app" || {
+                echo "ERROR: antigravity DEB does not provide antigravity-app alias" >&2
+                exit 1
+            }
+        fi
         [ "$EXPECT_IDE" = 1 ] && dpkg -s antigravity-ide > /dev/null
         if [ "$EXPECT_IDE" = 1 ] && dpkg -s nautilus > /dev/null 2>&1; then
             echo "ERROR: antigravity-ide unexpectedly pulled in nautilus!" >&2

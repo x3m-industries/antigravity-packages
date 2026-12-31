@@ -341,6 +341,19 @@ class TestPackagingLogic(unittest.TestCase):
             self.assertEqual(res_empty.returncode, 0)
             self.assertEqual(res_empty.stdout.splitlines(), ["--help"])
 
+            # Dual flags files (antigravity-flags.conf + antigravity-app-flags.conf) both load in order
+            dual_launcher = tmp_path / "dual-launcher.sh"
+            dual_launcher.write_text(
+                make_flags_launcher(str(target), "primary-flags.conf", extra_conf_name="alias-flags.conf"),
+                encoding="utf-8",
+            )
+            os.chmod(dual_launcher, 0o755)
+            (cfg_dir / "primary-flags.conf").write_text("--flag-a\n", encoding="utf-8")
+            (cfg_dir / "alias-flags.conf").write_text("--flag-b\n", encoding="utf-8")
+            res_dual = subprocess.run([str(dual_launcher), "--end"], capture_output=True, text=True, env=env)
+            self.assertEqual(res_dual.returncode, 0, res_dual.stderr)
+            self.assertEqual(res_dual.stdout.splitlines(), ["--flag-a", "--flag-b", "--end"])
+
             # 2. Verify multi-size icon generation from synthetic 1024x1024 PNG
             def _png_chunk(tag, data):
                 return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
@@ -494,6 +507,10 @@ class TestPackagingLogic(unittest.TestCase):
         self.assertIn("scripts/verify_live_repos.sh", ci)
         live_script = repo_root / "scripts" / "verify_live_repos.sh"
         self.assertTrue(live_script.exists())
+        live_txt = live_script.read_text(encoding="utf-8")
+        self.assertIn("Zypper metadata sync mismatch", live_txt)
+        self.assertIn("DNF metadata sync mismatch", live_txt)
+        self.assertIn("APT metadata sync mismatch", live_txt)
         res = subprocess.run(["bash", "-n", str(live_script)], capture_output=True, text=True)
         self.assertEqual(res.returncode, 0, res.stderr)
 
@@ -898,7 +915,13 @@ class TestPackagingLogic(unittest.TestCase):
         self.assertIn("libayatana-appindicator3.so.1()(64bit)", build_script)
         self.assertIn("libayatana-appindicator3-1 | libappindicator3-1", build_script)
         self.assertIn("antigravity-flags.conf", build_script)
+        self.assertIn("antigravity-app-flags.conf", build_script)
         self.assertIn("antigravity-ide-flags.conf", build_script)
+        self.assertIn("Provides:       antigravity-app = %{version}-%{release}", build_script)
+        self.assertIn("Provides: antigravity-app (= {deb_version})", build_script)
+        self.assertIn("Replaces: antigravity-app", build_script)
+        self.assertIn("Conflicts: antigravity-app", build_script)
+        self.assertIn("/usr/bin/antigravity-app", build_script)
         self.assertIn("libgbm1", build_script)
         self.assertIn("libasound2t64 | libasound2", build_script)
         self.assertIn("%defattr(-,root,root,-)", build_script)
@@ -912,6 +935,9 @@ class TestPackagingLogic(unittest.TestCase):
         self.assertIn("not found", smoke)  # ldd unresolved-library check
         self.assertNotIn("rpm -q antigravity || true", smoke)
         self.assertNotIn("dpkg -s antigravity 2>/dev/null || true", smoke)
+        self.assertIn("/usr/bin/antigravity-app", smoke)
+        self.assertIn("rpm -q --provides antigravity", smoke)
+        self.assertIn("^Provides:.*antigravity-app", smoke)
         self.assertIn("/usr/share/icons/hicolor/512x512/apps/$name.png", smoke)
 
     def test_installer_does_not_duplicate_packaged_files(self):
@@ -1004,6 +1030,8 @@ class TestPackagingLogic(unittest.TestCase):
         self.assertTrue(hub_pkg.exists())
         hub_txt = hub_pkg.read_text(encoding="utf-8")
         self.assertIn("pkgname=antigravity-bin", hub_txt)
+        self.assertIn("provides=('antigravity' 'antigravity-app')", hub_txt)
+        self.assertIn("conflicts=('antigravity' 'antigravity-app')", hub_txt)
         self.assertIn("arch=('x86_64' 'aarch64')", hub_txt)
         self.assertIn("chrome-sandbox", hub_txt)
         self.assertIn("_reltag=", hub_txt)

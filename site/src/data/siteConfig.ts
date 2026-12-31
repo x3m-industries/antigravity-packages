@@ -27,9 +27,9 @@ export interface ReleaseVersions {
 export function parseReleaseTag(tag?: string): ReleaseVersions {
   const defaultVersions: ReleaseVersions = {
     ideSemver: "2.10.0",
-    ideBuild: "5643617398816768",
-    hubSemver: "2.39.0",
-    hubBuild: "6460267027103744",
+    ideBuild: "5643617398816768.1",
+    hubSemver: "2.43.1",
+    hubBuild: "4643048328658944",
   };
 
   if (!tag || tag === "latest" || tag === "vlatest") {
